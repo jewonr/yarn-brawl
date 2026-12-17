@@ -389,8 +389,40 @@
   #horse-loading[hidden]{display:none;}
   @media(max-width:850px){.opening-extras{right:12px;top:62px;flex-direction:column;gap:6px;}#opening .opening-extras .opening-ranking,#opening .opening-horse{font-size:12px;padding:8px 9px;border-radius:9px;}}
   @media(max-width:560px){.record-actions{gap:7px;margin-bottom:11px;flex-wrap:wrap;}.record-actions .record-board{flex-basis:100%;}.lobby-horse{padding:9px 12px;font-size:12px;width:100%;}#horse-back{bottom:16px;left:8px;width:43px;height:40px;padding:0;font-size:20px;}#horse-back span{display:none;}}
+  .bear-hud{position:absolute;z-index:1;left:50%;top:65px;transform:translateX(-50%);width:min(380px,45vw);pointer-events:none;
+    color:#fff3da;background:#392338e8;border:1px solid #ffd8aa80;border-radius:12px;padding:8px 12px;box-shadow:0 3px 12px #27172f55;}
+  .bear-hud[hidden],.bear-warning[hidden]{display:none}
+  .bear-top{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px;font-weight:900;}
+  #bear-phase{color:#ffd69c;font-size:11px;}#bear-hp-text{font-variant-numeric:tabular-nums;color:#fff4d7;}
+  .bear-track{height:12px;background:#191224;border:1px solid #ffffff25;border-radius:7px;overflow:hidden;margin-top:6px;}
+  #bear-hp-fill{display:block;width:100%;height:100%;background:linear-gradient(90deg,#e67976,#ffb17f);transform-origin:left;transition:transform .13s linear;}
+  .bear-hud.rage #bear-hp-fill{background:linear-gradient(90deg,#da3c52,#ff7b65);}
+  .bear-warning{position:absolute;top:127px;left:50%;transform:translateX(-50%);z-index:2;color:#fff3ce;font-size:clamp(13px,2vw,20px);font-weight:950;text-align:center;
+    padding:7px 12px;border-radius:9px;background:#943c52ea;border:1px solid #ffd09c;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #341a34;}
+  .rank-tabs{grid-template-columns:repeat(4,minmax(0,1fr));}
+  #vehicle-choices[hidden],#normal-weapon-choices[hidden],#vehicle-map[hidden],#vehicle-info[hidden],#vehicle-controls[hidden]{display:none!important}
+  #vehicle-choices{grid-template-columns:repeat(3,minmax(0,1fr));}
+  #vehicle-choices label:has(input:disabled){opacity:.48;cursor:not-allowed;}
+  body.bear-player-mode #player-health{display:none;}
+  body.bear-player-mode #vehicle-controls{bottom:54px;}
+  @media(max-width:620px){#vehicle-choices{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+  #vehicle-choices .weapon-card svg{width:100%;height:clamp(94px,18vh,150px);filter:drop-shadow(0 6px 7px #221a32a0);}
+  #vehicle-map{position:absolute;top:110px;right:14px;width:126px;height:126px;z-index:2;border:2px solid #e1edd9;border-radius:10px;box-shadow:0 4px 12px #2433336b;pointer-events:none;}
+  #vehicle-info{position:absolute;left:13px;bottom:58px;z-index:2;font-size:12px;font-weight:850;color:#fff5d6;background:#253948e8;padding:7px 10px;border-radius:7px;pointer-events:none}
+  #vehicle-controls{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);font-size:12px;max-width:76vw;text-align:center;font-weight:700;color:#fff7de;background:#253948dd;padding:6px 9px;border-radius:7px;pointer-events:none;z-index:2}
+  body.vehicle-mode #zoom,body.vehicle-tank .touch-right [data-key="Space"]{display:none}
+  #weak-hud[hidden],#vehicle-switch[hidden]{display:none!important}
+  #weak-hud{position:absolute;bottom:57px;left:50%;transform:translateX(-50%);background:#836325ed;color:#fff7c1;box-shadow:0 3px 9px #341e4466;border:1px solid #ffed97;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:900;z-index:2;pointer-events:none;text-align:center}
+  #vehicle-switch{position:absolute;bottom:96px;left:13px;z-index:3;border:1px solid #9df5d8;background:#255954e8;color:#e1fff0;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:900;cursor:pointer}
+  #vehicle-switch:disabled{opacity:.55;cursor:default}
+  @media(max-width:560px){#weak-hud{top:135px;bottom:auto;font-size:11px;max-width:65vw;}#vehicle-switch{bottom:134px;left:8px;}}
+
+  @media(max-width:560px){#vehicle-map{width:85px;height:85px;top:155px;right:8px;}#vehicle-info{bottom:93px;}#vehicle-controls{display:none!important}}
+
+  @media(max-width:560px){.bear-hud{top:86px;width:min(228px,66vw);padding:6px 8px;}.bear-top{font-size:10px;}#bear-phase{font-size:9px;}.bear-track{height:9px;}.bear-warning{top:136px;max-width:90vw;white-space:normal;}}
 </style>
-<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script async src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <style>
   .net-panel{margin:0 0 16px;padding:12px 14px;border:1px solid #e9cfb05c;border-radius:14px;background:#1f182cd9;color:#fff4df}
   .net-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -435,6 +467,7 @@
           <option value="ffa" selected>개인전 · 4명</option>
           <option value="teams">팀전 · 2대2</option>
           <option value="practice">표적 연습</option>
+          <option value="boss">보스전 · 거대 곰인형</option>
         </select>
       </label>
       <label class="arena-choice" for="weapon-select">시작 무기
@@ -490,12 +523,12 @@
             <div class="loadout-options">
               <label for="loadout-arena">경기장
                 <select id="loadout-arena">
-                  <option>복싱 링</option><option>교실</option><option>트램펄린</option><option>해변</option><option>상자 안</option>
+                  <option>복싱 링</option><option>교실</option><option>트램펄린</option><option>해변</option><option>상자 안</option><option>거대 장난감 전장</option>
                 </select>
               </label>
               <label for="loadout-mode">경기 방식
                 <select id="loadout-mode">
-                  <option value="ffa">개인전 · 4명</option><option value="teams">팀전 · 2대2</option><option value="practice">표적 연습</option>
+                  <option value="ffa">개인전 · 4명</option><option value="teams">팀전 · 2대2</option><option value="practice">표적 연습</option><option value="boss">보스전 · 거대 곰인형</option>
                 </select>
               </label>
             </div>
@@ -513,7 +546,7 @@
             </details>
             <button type="button" id="lobby-horse" class="lobby-horse">🐎 목마전</button>
             </div>
-            <fieldset class="loadout-grid">
+            <fieldset class="loadout-grid" id="normal-weapon-choices">
               <legend>사용할 무기를 골라줘!</legend>
 
               <label class="weapon-card">
@@ -548,6 +581,18 @@
                 <span><span class="weapon-name">쌍절곤</span><span class="weapon-feature">빠른 공격 속도</span></span>
               </label>
             </fieldset>
+            <fieldset class="loadout-grid" id="vehicle-choices" hidden>
+              <legend>탑승물을 고르거나 직접 곰인형이 되어 봐!</legend>
+              <label class="weapon-card"><input type="radio" name="lobby-vehicle" value="tank" checked><span class="chosen-badge">✓ 선택</span>
+              <svg viewBox="0 0 250 140" aria-label="장난감 탱크"><ellipse cx="126" cy="115" rx="98" ry="13" fill="#211e30" opacity=".45"/><g stroke="#303443" stroke-width="3" stroke-linejoin="round"><path d="M32 77L167 67L211 99L77 116L31 103Z" fill="#434350"/><path d="M38 65L163 52L202 81L77 100L38 86Z" fill="#48aeb0"/><path d="M38 65L77 78L202 64L163 52Z" fill="#8fe1d7"/><path d="M77 78L202 64V81L77 100Z" fill="#348b95"/><ellipse cx="116" cy="59" rx="42" ry="22" fill="#3facae"/><path d="M125 51L209 38L220 46L214 57L130 70Z" fill="#53bdba"/><path d="M208 38L220 34L230 42L226 56L214 57Z" fill="#ffcf87"/><ellipse cx="106" cy="36" rx="16" ry="17" fill="#d6ad80"/><circle cx="111" cy="35" r="2.6" fill="#392a39"/></g><g fill="#a7a4ab" stroke="#202632" stroke-width="3"><circle cx="80" cy="102" r="12"/><circle cx="108" cy="98" r="12"/><circle cx="136" cy="94" r="12"/><circle cx="164" cy="90" r="12"/><circle cx="190" cy="86" r="12"/></g></svg>
+              <span><span class="weapon-name">장난감 탱크</span><span class="weapon-feature">강한 포탄 · 안정적인 지상 이동</span></span></label>
+              <label class="weapon-card"><input type="radio" name="lobby-vehicle" value="plane"><span class="chosen-badge">✓ 선택</span>
+              <svg viewBox="0 0 250 140" aria-label="장난감 전투기"><ellipse cx="128" cy="113" rx="84" ry="8" fill="#211e30" opacity=".36"/><g stroke="#38334c" stroke-width="3" stroke-linejoin="round"><path d="M118 66L27 47L20 61L100 94L145 104L230 76L225 60L152 72Z" fill="#edab60"/><path d="M28 47L20 61L43 70L48 52Z" fill="#fff0bd"/><path d="M214 59L230 76L208 83L197 64Z" fill="#fff0bd"/><path d="M91 87L65 111L84 118L121 105L155 116L179 110L148 87Z" fill="#f4d28a"/><path d="M120 16Q146 20 151 47L151 89Q147 108 129 114Q110 110 105 95L104 48Q106 27 120 16Z" fill="#e39b5e"/><path d="M114 40Q123 31 135 40Q145 57 139 69L116 66Q108 54 114 40Z" fill="#83d9ec"/><path d="M121 105L123 79L132 68L139 103Z" fill="#efc57a"/><path d="M113 24L120 16Q134 18 140 28L121 33Z" fill="#fff0bd"/></g></svg>
+              <span><span class="weapon-name">장난감 전투기</span><span class="weapon-feature">빠른 비행 · 공중 연사 · 상승 회피</span></span></label>
+              <label class="weapon-card"><input type="radio" name="lobby-vehicle" value="bear"><span class="chosen-badge">✓ 선택</span>
+              <svg viewBox="0 0 250 140" aria-label="거대 곰인형"><ellipse cx="125" cy="127" rx="69" ry="8" fill="#211e30" opacity=".4"/><g stroke="#4c3429" stroke-width="3"><circle cx="90" cy="32" r="19" fill="#a57447"/><circle cx="160" cy="32" r="19" fill="#a57447"/><circle cx="90" cy="32" r="10" fill="#d4a774"/><circle cx="160" cy="32" r="10" fill="#d4a774"/><ellipse cx="125" cy="96" rx="38" ry="36" fill="#a57447"/><ellipse cx="88" cy="96" rx="13" ry="24" fill="#a57447"/><ellipse cx="161" cy="96" rx="13" ry="24" fill="#a57447"/><ellipse cx="103" cy="120" rx="16" ry="10" fill="#a57447"/><ellipse cx="147" cy="120" rx="16" ry="10" fill="#a57447"/><ellipse cx="125" cy="53" rx="45" ry="33" fill="#a57447"/><ellipse cx="125" cy="62" rx="20" ry="15" fill="#e4bb8c"/><ellipse cx="125" cy="56" rx="8" ry="5" fill="#4c3429"/><circle cx="110" cy="46" r="3" fill="#30251e"/><circle cx="140" cy="46" r="3" fill="#30251e"/><path d="M125 79l-15-7v15zM125 79l15-7v15z" fill="#c85a55"/><circle cx="125" cy="102" r="10" fill="#ffe3a3"/><circle cx="122" cy="102" r="1.2" fill="#4c3429"/><circle cx="128" cy="102" r="1.2" fill="#4c3429"/></g></svg>
+              <span><span class="weapon-name">거대 곰인형</span><span class="weapon-feature" id="bear-role-hint">직접 조종 · 내려치기 · 돌진</span></span></label>
+            </fieldset>
             <footer class="loadout-footer">
               <output id="loadout-selected" class="loadout-selection" aria-live="polite">선택한 무기: 장난감 검</output>
               <button id="loadout-submit" class="loadout-submit" type="button">대전 시작</button>
@@ -564,6 +609,7 @@
               <button type="button" data-rank-mode="ffa" aria-pressed="true">개인전</button>
               <button type="button" data-rank-mode="teams" aria-pressed="false">팀전</button>
               <button type="button" data-rank-mode="practice" aria-pressed="false">표적 연습</button>
+              <button type="button" data-rank-mode="boss" aria-pressed="false">보스전</button>
             </div>
             <div class="rank-record-info"><span id="ranking-meta">개인전 · 이 기기 기록</span><strong id="ranking-personal">내 기록 없음</strong></div>
             <div class="rank-table-wrap"><table class="rank-table">
@@ -588,6 +634,16 @@
       <div id="equipped-weapon" class="equipped-weapon">장난감 검</div>
       <div id="score-hud" class="score-hud"><span>점수</span><strong id="live-score">0</strong><span id="live-kos">KO 0</span></div>
       <div id="heal-notice" class="heal-notice" hidden>♥ +1 회복!</div>
+      <div id="bear-hud" class="bear-hud" hidden>
+        <div class="bear-top"><span>🐻 거대 곰인형</span><span id="bear-phase">1단계</span><span id="bear-hp-text">40 / 40</span></div>
+        <div class="bear-track"><i id="bear-hp-fill"></i></div>
+      </div>
+      <div id="bear-warning" class="bear-warning" hidden></div>
+      <canvas id="vehicle-map" width="150" height="150" aria-label="전장 미니맵" hidden></canvas>
+      <div id="vehicle-info" hidden></div>
+      <div id="weak-hud" hidden></div>
+      <button id="vehicle-switch" type="button" hidden>정비소 · E 탑승물 교체</button>
+      <div id="vehicle-controls" hidden></div>
       <div id="round-ready" class="round-ready" hidden></div>
       <div id="special-readout" class="special-readout">
         <span id="special-status">필살기 준비!</span>
@@ -1762,6 +1818,7 @@
     const NET_SERVER=new URLSearchParams(location.search).get("server")||"https://play-games-server.onrender.com";
     const net={socket:null,wantCode:null,room:null,isHost:false,mySeat:0,inMatch:false,roster:[],botWeapons:[],lastSend:0};
     const onlineRanks={},onlineRankAt={};
+    const netBoss={controls:new Map(),snapshot:null,lastSend:-Infinity,shots:[],hazards:[]};
     const modeSelect=document.getElementById("match-mode");
     function updateNickname(){
       localFighter.name=[...nicknameInput.value.trim()].slice(0,12).join("")||"보풀";
@@ -1777,6 +1834,7 @@
 
     let battleMode=modeSelect.value!=="practice";
     let teamMode=modeSelect.value==="teams";
+    let bossMode=modeSelect.value==="boss";
 
     function resetRig(rig) {
       rig.gaitSpeed=rig.gaitPhase=rig.airBlend=rig.restTime=0;
@@ -1787,12 +1845,13 @@
     function resetFighters(now) {
       battleMode=modeSelect.value!=="practice";
       teamMode=modeSelect.value==="teams";
+      bossMode=modeSelect.value==="boss";
       const pool=["hammer","sword","whip","boomerang","nunchaku"].filter(id=>id!==weaponSelect.value);
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
       for(const fighter of fighters){
         const {index,rig,root}=fighter;
         setLoadout(fighter,index===0?weaponSelect.value:(net.inMatch?fighter.netWeapon:pool[index-1]));
-        fighter.team=teamMode ? (fighter.seat<2?0:1):fighter.seat;
+        fighter.team=bossMode?0:teamMode ? (fighter.seat<2?0:1):fighter.seat;
         fighter.net=null;
         fighter.hp=maxHearts;
         fighter.down=0;
@@ -2187,7 +2246,7 @@
     function canHitWith(fighter,point,special=false){
       const def=currentWeapon(fighter),profile=special?def.special:def,origin=fighter.root.position;
       const dx=point.x-origin.x,dz=point.z-origin.z,distance=Math.hypot(dx,dz);
-      if(Math.abs(point.y-origin.y)>(special?.95:.67)||distance>profile.range)return false;
+      if(Math.abs(point.y-origin.y)>(special?.95:.67)+(bossMode?.55:0)||distance>profile.range+(bossMode?bearBoss.radius:0))return false;
       return profile.arc<0||distance<.001||
         (Math.sin(fighter.root.rotation.y)*dx+Math.cos(fighter.root.rotation.y)*dz)>=distance*profile.arc;
     }
@@ -2514,7 +2573,236 @@
     const hitDirection=new THREE.Vector3();
     const botMotion=new THREE.Vector3();
 
+    // A giant stitched teddy, separate from the four cooperative fighters.
+    const bearRoot=new THREE.Group(),bearBody=new THREE.Group();
+    bearRoot.add(bearBody);scene.add(bearRoot);bearRoot.name="거대 곰인형 보스";bearRoot.visible=false;
+    const bearBrown=dollWool("#bb8458",[3.0,3.0],.048),bearShade=dollWool("#9b634b",[2.4,2.4],.05),
+      bearCream=dollWool("#e9c299",[2.6,2.6],.035),bearPink=dollWool("#c98d82",[2,2],.024);
+    const bearDark=matte("#422735"),bearNose=matte("#653c3c",.5),bearBow=wool("#a54a65");
+    oval(bearBody,bearBrown,[0,1.67,0],[.97,1.04,.79]);
+    oval(bearBody,bearCream,[0,1.51,.625],[.70,.77,.22]);
+    oval(bearBody,bearShade,[0,2.52,0],[.60,.32,.56]);
+    const bearHead=new THREE.Group();bearHead.position.set(0,3.00,.10);bearBody.add(bearHead);
+    oval(bearHead,bearBrown,[0,0,0],[.98,.83,.78]);
+    for(const side of [-1,1]){
+      oval(bearHead,bearBrown,[side*.76,.59,-.05],[.39,.39,.25]);
+      oval(bearHead,bearCream,[side*.76,.59,.145],[.265,.265,.087]);
+      oval(bearHead,bearDark,[side*.34,.11,.719],[.135,.145,.058]);
+      oval(bearHead,cream,[side*.307,.154,.764],[.035,.034,.014]);
+      cord(bearHead,bearDark,[side*.15,.31,.747],[side*.49,.41,.657],.052);
+    }
+    oval(bearHead,bearCream,[0,-.28,.682],[.49,.35,.265]);
+    oval(bearHead,bearNose,[0,-.11,.904],[.214,.138,.13]);
+    cord(bearHead,bearDark,[0,-.225,.925],[0,-.354,.937],.029);
+    // Little frown and hand-sewn cheek stitches.
+    cord(bearHead,bearDark,[-.175,-.393,.888],[0,-.354,.937],.028);
+    cord(bearHead,bearDark,[0,-.354,.937],[.175,-.393,.888],.028);
+    for(let i=0;i<5;i++){
+      const y=.62+i*.12;
+      cord(bearBody,bearShade,[.015,y,.741],[.09,y+.05,.755],.015);
+    }
+    const bowLeft=oval(bearBody,bearBow,[-.28,2.37,.62],[.32,.17,.12]);bowLeft.rotation.z=.27;
+    const bowRight=oval(bearBody,bearBow,[.28,2.37,.62],[.32,.17,.12]);bowRight.rotation.z=-.27;
+    oval(bearBody,bearBow,[0,2.37,.67],[.15,.157,.13]);
+    const bearArms=[],bearLegs=[];
+    for(const side of [-1,1]){
+      const arm=new THREE.Group();arm.position.set(side*.85,2.26,.03);bearBody.add(arm);
+      oval(arm,bearBrown,[0,-.42,0],[.33,.57,.33]);
+      oval(arm,bearShade,[0,-.86,.08],[.39,.42,.34]);
+      oval(arm,bearCream,[0,-.88,.348],[.265,.25,.064]);
+      for(let i=-1;i<=1;i++)oval(arm,bearPink,[i*.132,-.70,.33],[.075,.075,.035]);
+      bearArms.push({arm,side});
+      const leg=new THREE.Group();leg.position.set(side*.48,.92,0);bearBody.add(leg);
+      oval(leg,bearBrown,[0,-.35,0],[.36,.51,.37]);
+      oval(leg,bearShade,[0,-.66,.19],[.42,.255,.51]);
+      oval(leg,bearCream,[0,-.68,.576],[.27,.156,.068]);
+      bearLegs.push({leg,side});
+    }
+    bearRoot.scale.setScalar(1.14);
+    // Ground warning meshes: a red slam circle and a rectangular dash lane.
+    const bearDanger=new THREE.Group();scene.add(bearDanger);bearDanger.visible=false;
+    const bearDangerMat=new THREE.MeshBasicMaterial({color:"#ff536a",transparent:true,opacity:.20,depthWrite:false,side:THREE.DoubleSide});
+    const bearEdgeMat=new THREE.MeshBasicMaterial({color:"#ff997c",transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide});
+    const bearSlamMarker=new THREE.Group();bearDanger.add(bearSlamMarker);
+    const bearDisc=new THREE.Mesh(new THREE.CircleGeometry(1,72),bearDangerMat);bearDisc.rotation.x=-Math.PI/2;bearDisc.position.y=.025;bearSlamMarker.add(bearDisc);
+    flatRing(bearSlamMarker,bearEdgeMat,0,.031,0,.95,1.02,72);
+    const bearDashMarker=new THREE.Group();bearDanger.add(bearDashMarker);
+    const bearDashFill=new THREE.Mesh(new THREE.PlaneGeometry(2.7,5.1),bearDangerMat);bearDashFill.rotation.x=-Math.PI/2;bearDashFill.position.set(0,.028,2.55);bearDashMarker.add(bearDashFill);
+    for(const x of [-1.35,1.35])box(bearDashMarker,bearEdgeMat,[x,.04,2.55],[.075,.018,5.1]);
+    box(bearDashMarker,bearEdgeMat,[0,.04,5.05],[2.7,.018,.09]);
+    const bearShock=new THREE.Group();scene.add(bearShock);bearShock.visible=false;
+    const bearShockMat=new THREE.MeshBasicMaterial({color:"#ffcf8f",transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+    flatRing(bearShock,bearShockMat,0,.075,0,.76,1.02,72);
+    const bearHud=document.getElementById("bear-hud"),bearHpText=document.getElementById("bear-hp-text"),
+      bearHpFill=document.getElementById("bear-hp-fill"),bearPhase=document.getElementById("bear-phase"),
+      bearWarning=document.getElementById("bear-warning");
+    const bearBoss={root:bearRoot,team:-1,index:99,name:"거대 곰인형",hp:40,maxHp:40,radius:1.12,down:0,
+      state:"idle",age:0,cooldown:1.8,kind:"slam",last:"charge",phase:1,walk:0,flash:0,shock:0,
+      direction:new THREE.Vector3(0,0,1),dashHits:new Set()};
+    const bearTmp=new THREE.Vector3();
+    function paintBoss(){
+      bearHpText.textContent=bearBoss.hp.toFixed(bearBoss.hp%1?1:0)+" / "+bearBoss.maxHp;
+      bearHpFill.style.transform="scaleX("+Math.max(0,bearBoss.hp/bearBoss.maxHp)+")";
+      bearPhase.textContent=bearBoss.phase===3?"폭주 · 3단계":bearBoss.phase===2?"격노 · 2단계":"1단계";
+      bearHud.classList.toggle("rage",bearBoss.phase>=2);
+    }
+    function resetBoss(){
+      bearRoot.visible=bossMode;bearHud.hidden=!bossMode;bearDanger.visible=false;bearShock.visible=false;bearWarning.hidden=true;
+      Object.assign(bearBoss,{hp:bearBoss.maxHp,state:"idle",age:0,cooldown:1.7,kind:"slam",last:"charge",phase:1,walk:0,flash:0,shock:0});
+      bearBoss.dashHits.clear();bearRoot.position.set(0,ground,0);bearRoot.rotation.y=Math.atan2(axisDown.x,axisDown.z);
+      bearBody.position.set(0,0,0);bearBody.rotation.set(0,0,0);bearHead.rotation.set(0,0,0);
+      for(const {arm} of bearArms)arm.rotation.set(0,0,0);
+      for(const {leg} of bearLegs)leg.rotation.set(0,0,0);
+      bearBrown.emissive.set("#000000");paintBoss();
+    }
+    function damageBoss(attacker,amount){
+      if(!bossMode||bearBoss.hp<=0||attacker.hp<=0||attacker.down>0)return;
+      const before=bearBoss.hp;
+      bearBoss.hp=Math.max(0,bearBoss.hp-amount);
+      const damage=before-bearBoss.hp, defeated=bearBoss.hp===0;
+      const vehicle=vehicleUnits.find(v=>v.fighter===attacker);
+      if(vehicle){vehicle.damageDealt=(vehicle.damageDealt||0)+damage;vehicle.bossKos=(vehicle.bossKos||0)+Number(defeated);}
+      if(attacker===localFighter)creditPlayerHit(damage,defeated);
+      bearBoss.flash=.15;
+      if(bearBoss.hp>0){
+        const next=bearBoss.hp<=bearBoss.maxHp/3?3:bearBoss.hp<=bearBoss.maxHp*2/3?2:1;
+        if(next>bearBoss.phase){bearBoss.phase=next;phaseNotice=2.2;fieldShake=.35;burstToy(bearRoot.position.clone().add(new THREE.Vector3(0,8,0)),1,16,.45);}
+      }
+      if(bearBoss.hp===0){
+        bearBoss.state="defeated";bearDanger.visible=false;bearWarning.hidden=true;bearShock.visible=false;
+        bearBody.rotation.x=-1.35;bearBody.position.y=.95;
+        for(const {arm,side} of bearArms)arm.rotation.set(-.3,0,side*.52);
+      }
+      paintBoss();
+    }
+    function bearMove(dx,dz){
+      const pos=bearRoot.position;
+      moveOnArena(pos.x+dx,pos.z+dz,pos);
+      if(activeArena.radius){
+        const limit=activeArena.radius-bearBoss.radius;
+        if(Math.hypot(pos.x,pos.z)>limit){const m=limit/Math.hypot(pos.x,pos.z);pos.x*=m;pos.z*=m;}
+      }else{
+        pos.x=THREE.MathUtils.clamp(pos.x,-activeArena.x+bearBoss.radius,activeArena.x-bearBoss.radius);
+        pos.z=THREE.MathUtils.clamp(pos.z,-activeArena.z+bearBoss.radius,activeArena.z-bearBoss.radius);
+      }
+    }
+    function bearNearest(){
+      let best=null,d=Infinity;
+      for(const fighter of fighters){
+        if(fighter.hp<=0||fighter.down>0)continue;
+        const distance=fighter.root.position.distanceToSquared(bearRoot.position);
+        if(distance<d){d=distance;best=fighter;}
+      }
+      return best||fighters.find(f=>f.hp>0);
+    }
+    function bearSlamRadius(){return bearBoss.phase===2?3.35:2.95;}
+    function bearWindup(){return bearBoss.phase===2?.72:1.03;}
+    function bearAttack(target,kind){
+      bearBoss.state="windup";bearBoss.age=0;bearBoss.kind=kind;bearBoss.last=kind;
+      bearTmp.copy(target.root.position).sub(bearRoot.position);bearTmp.y=0;
+      if(bearTmp.lengthSq()<.001)bearTmp.set(0,0,1);
+      bearBoss.direction.copy(bearTmp.normalize());
+      bearRoot.rotation.y=Math.atan2(bearBoss.direction.x,bearBoss.direction.z);
+      bearBoss.dashHits.clear();
+      bearDanger.visible=true;bearDanger.position.copy(bearRoot.position);bearDanger.position.y=0;bearDanger.rotation.y=bearRoot.rotation.y;
+      bearSlamMarker.visible=kind==="slam";bearDashMarker.visible=kind==="charge";
+      bearSlamMarker.scale.setScalar(bearSlamRadius());
+      bearWarning.textContent=kind==="slam"?"⚠ 내려치기! 멀리 이동하거나 점프!":"⚠ 돌진! 붉은 선에서 벗어나!";
+      bearWarning.hidden=false;
+    }
+    function bearDamageNearby(radius,damage,push,airLimit){
+      for(const f of fighters){
+        if(f.hp<=0||f.down>0||bearBoss.dashHits.has(f.index)||f.root.position.y-ground>airLimit)continue;
+        if(Math.hypot(f.root.position.x-bearRoot.position.x,f.root.position.z-bearRoot.position.z)>radius)continue;
+        bearBoss.dashHits.add(f.index);hitOpponent(bearBoss,f,damage,push);
+      }
+    }
+    function bossDodgeDirection(fighter){
+      if(!bossMode||bearBoss.state!=="windup")return null;
+      const p=fighter.root.position;
+      const dx=p.x-bearRoot.position.x,dz=p.z-bearRoot.position.z;
+      if(bearBoss.kind==="slam"){
+        const len=Math.hypot(dx,dz);
+        if(len<bearSlamRadius()+.45&&len>.01)return new THREE.Vector3(dx/len,0,dz/len);
+      }else{
+        const dir=bearBoss.direction,along=dx*dir.x+dz*dir.z,sideways=dx*dir.z-dz*dir.x;
+        if(along>-.6&&along<5.6&&Math.abs(sideways)<1.7)return new THREE.Vector3(dir.z,0,-dir.x).multiplyScalar(sideways<0?-1:sideways>0?1:fighter.index%2?1:-1);
+      }
+      return null;
+    }
+    function stepBoss(dt){
+      if(!bossMode||bearBoss.hp<=0)return;
+      bearBoss.flash=Math.max(0,bearBoss.flash-dt);
+      bearBrown.emissive.set("#ff9479");bearBrown.emissiveIntensity=bearBoss.flash*2.25;
+      bearBoss.shock=Math.max(0,bearBoss.shock-dt);bearShock.visible=bearBoss.shock>0;
+      if(bearShock.visible){const t=1-bearBoss.shock/.48;bearShock.scale.setScalar(.7+bearSlamRadius()*t);bearShockMat.opacity=.82*(1-t)}
+      let walking=0;
+      const target=bearNearest();
+      if(bearBoss.state==="idle"&&target){
+        bearBoss.cooldown=Math.max(0,bearBoss.cooldown-dt);
+        bearTmp.copy(target.root.position).sub(bearRoot.position);bearTmp.y=0;const distance=bearTmp.length();
+        if(distance>.01){
+          const yaw=Math.atan2(bearTmp.x,bearTmp.z);
+          bearRoot.rotation.y+=Math.atan2(Math.sin(yaw-bearRoot.rotation.y),Math.cos(yaw-bearRoot.rotation.y))*(1-Math.exp(-5*dt));
+        }
+        if(bearBoss.cooldown<=0){
+          const next=bearBoss.last==="slam"||distance>3.6?"charge":"slam";bearAttack(target,next);
+        }else if(distance>2.35){
+          const speed=bearBoss.phase===2?2.0:1.48;bearTmp.multiplyScalar(speed*dt/Math.max(.001,distance));
+          bearMove(bearTmp.x,bearTmp.z);walking=speed;
+        }
+      }else if(bearBoss.state==="windup"){
+        bearBoss.age+=dt;bearDangerMat.opacity=.18+.10*Math.sin(bearBoss.age*13)**2;
+        if(bearBoss.age>=bearWindup()){
+          bearBoss.age=0;bearDanger.visible=false;bearWarning.hidden=true;
+          if(bearBoss.kind==="slam"){
+            bearBoss.state="impact";bearBoss.shock=.48;bearShock.position.copy(bearRoot.position);bearShock.position.y=0;
+            bearDamageNearby(bearSlamRadius(),bearBoss.phase===2?1.5:1,9.0,.60);
+          }else bearBoss.state="charging";
+        }
+      }else if(bearBoss.state==="charging"){
+        bearBoss.age+=dt;
+        const speed=bearBoss.phase===2?7.0:6.0;
+        bearMove(bearBoss.direction.x*speed*dt,bearBoss.direction.z*speed*dt);walking=speed;
+        bearDamageNearby(1.65,bearBoss.phase===2?1.5:1,10,.90);
+        if(bearBoss.age>=.70){bearBoss.state="recover";bearBoss.age=0;}
+      }else if(bearBoss.state==="impact"){
+        bearBoss.age+=dt;
+        if(bearBoss.age>.22){bearBoss.state="recover";bearBoss.age=0;}
+      }else if(bearBoss.state==="recover"){
+        bearBoss.age+=dt;
+        if(bearBoss.age>(bearBoss.phase===2?.72:1.14)){bearBoss.state="idle";bearBoss.cooldown=bearBoss.phase===2?1.25:2.2;bearBoss.age=0;}
+      }
+      bearBoss.walk+=dt*walking*3.8;
+      const walk=walking>0?Math.min(1,walking/2):0;
+      const wind=bearBoss.state==="windup"?Math.min(1,bearBoss.age/bearWindup()):0;
+      let armPose=.03;
+      if(bearBoss.state==="windup")armPose=bearBoss.kind==="slam"?-2.45*smoothstep(wind,0,1):-.82*wind;
+      if(bearBoss.state==="impact")armPose=-1.0+2.0*smoothstep(bearBoss.age,0,.20);
+      if(bearBoss.state==="charging")armPose=-.82;
+      if(bearBoss.state==="recover")armPose=.62*(1-Math.min(1,bearBoss.age/.6));
+      bearBody.rotation.x=bearBoss.state==="charging"?.23:bearBoss.state==="impact"?.18:0;
+      bearBody.position.y=.035*Math.sin(bearBoss.walk*2)*walk;
+      for(const {arm,side} of bearArms){
+        arm.rotation.x=armPose+side*.22*Math.sin(bearBoss.walk)*walk;
+        arm.rotation.z=-side*.12;
+      }
+      for(const {leg,side} of bearLegs)leg.rotation.x=side*.19*Math.sin(bearBoss.walk)*walk;
+    }
+    function separateBoss(){
+      if(!bossMode||bearBoss.hp<=0)return;
+      for(const f of fighters){
+        if(f.hp<=0||f.down>0)continue;
+        let dx=f.root.position.x-bearRoot.position.x,dz=f.root.position.z-bearRoot.position.z;
+        let d=Math.hypot(dx,dz),limit=bearBoss.radius+.38;
+        if(d>=limit)continue;
+        if(d<.001){dx=Math.cos(f.index*Math.PI/2);dz=Math.sin(f.index*Math.PI/2);d=1;}
+        moveOnArena(bearRoot.position.x+dx/d*limit,bearRoot.position.z+dz/d*limit,f.root.position);
+      }
+    }
+
     function aliveEnemies(fighter){
+      if(bossMode)return bearBoss.hp>0?[bearBoss]:[];
       return fighters.filter(other=>other.team!==fighter.team && other.hp>0);
     }
 
@@ -2577,6 +2865,7 @@
       const def=currentWeapon(attacker),profile=special?def.special:def;
       for(const victim of aliveEnemies(attacker)){
         if(!canHitWith(attacker,victim.root.position,special))continue;
+        if(bossMode&&victim===bearBoss){damageBoss(attacker,profile.damage);continue;}
         hitOpponent(attacker,victim,profile.damage,profile.push);
       }
     }
@@ -2733,6 +3022,7 @@
         if(a.radius&&Math.hypot(x,z)>a.radius*.86)continue;
         if(hitsMapProp(x,z)||hitsMapProp(x+.35,z)||hitsMapProp(x-.35,z)||hitsMapProp(x,z+.35)||hitsMapProp(x,z-.35))continue;
         if(fighters.some(f=>f.hp>0&&Math.hypot(f.root.position.x-x,f.root.position.z-z)<1.55))continue;
+        if(bossMode&&Math.hypot(bearRoot.position.x-x,bearRoot.position.z-z)<2.1)continue;
         if(pickups.some(p=>p!==pickup&&p.root.visible&&Math.hypot(p.root.position.x-x,p.root.position.z-z)<1.75))continue;
         pickup.root.position.set(x,0,z);
         pickup.root.visible=true;pickup.ready=0;return true;
@@ -2812,8 +3102,9 @@
       } else {
         const target=closestEnemy(fighter);
         if(target){
-          const recovery=nearbyPickup(fighter);
-          botMotion.copy(recovery||target.root.position).sub(point);
+          const dodge=bossMode?bossDodgeDirection(fighter):null;
+          const recovery=dodge?null:nearbyPickup(fighter);
+          if(dodge)botMotion.copy(dodge);else botMotion.copy(recovery||target.root.position).sub(point);
           botMotion.y=0;
           const distance=botMotion.length();
           if(distance>.001){
@@ -2823,16 +3114,19 @@
             const def=currentWeapon(fighter),spec=def.special;
             const clustered=aliveEnemies(fighter).filter(other=>
               other.down<=0&&other.root.position.distanceToSquared(point)<spec.range*spec.range).length;
-            if(recovery){
+            if(dodge){
+              botMotion.multiplyScalar(1/distance);
+              moveOnArena(point.x+botMotion.x*3.45*dt,point.z+botMotion.z*3.45*dt,point);
+            }else if(recovery){
               botMotion.multiplyScalar(1/distance);
               moveOnArena(point.x+botMotion.x*2.8*dt,point.z+botMotion.z*2.8*dt,point);
-            } else if(now>=fighter.specialReadyAt && clustered>=2){
+            } else if(now>=fighter.specialReadyAt && (clustered>=2||(bossMode&&distance<spec.range+bearBoss.radius))){
               fighter.specialReadyAt=now+specialCooldown;
               fighter.specialAge=0;
               fighter.spinFacing=fighter.root.rotation.y;
-            } else if(distance<def.range*.88&&target.down<=0&&fighter.cooldown<=0){
+            } else if(distance<def.range*.88+(bossMode?bearBoss.radius:0)&&target.down<=0&&fighter.cooldown<=0){
               fighter.windup=botWindup;
-            } else if(distance>Math.max(.98,def.range*.70)){
+            } else if(distance>Math.max(.98,def.range*.70)+(bossMode?bearBoss.radius:0)){
               botMotion.multiplyScalar(1/distance);
               if(fighter.detour>0) botMotion.applyAxisAngle(downward,fighter.index%2?1.05:-1.05);
               const speed=2.65;
@@ -2872,7 +3166,12 @@
       showFall(localFighter,dt);
       for(const bot of fighters.slice(1)){if(bot.ctrl==="net")stepNetFighter(bot,dt);else stepBot(bot,dt,now);}
       spreadFighters();
+      if(bossMode){stepBoss(dt);separateBoss();}
       stepPickups(now);
+      if(bossMode){
+        if(bearBoss.hp<=0||fighters.every(f=>f.hp<=0))endRound();
+        return;
+      }
       const teams=new Set(fighters.filter(f=>f.hp>0).map(f=>f.team));
       if((!net.inMatch||net.isHost)&&teams.size<=1&&!fighters.some(f=>f.hp===0&&f.down>1.08)) endRound();
     }
@@ -2927,7 +3226,7 @@
     let boostUsed = false;
     let boostRemaining = 0;
     const pressed = new Set();
-    const controls = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space", "KeyJ", "KeyK"]);
+    const controls = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space", "KeyJ", "KeyK","KeyE"]);
 
     const roundDuration = 120_000;
     const roundClock = document.getElementById("round-clock");
@@ -2946,7 +3245,7 @@
     let displayedSeconds = -1;
     // Local high scores; separate records for individual, team and practice modes.
     const RECORD_KEY="yarn-brawl-high-scores-v1";
-    const modeNames={ffa:"개인전",teams:"팀전",practice:"표적 연습"};
+    const modeNames={ffa:"개인전",teams:"팀전",practice:"표적 연습",boss:"보스전"};
     let savedRecords=[];
     let recordsPersistent=true;
     try{
@@ -2988,7 +3287,7 @@
     function saveRoundRecord(won){
       if(won){matchStats.bonus=500;matchStats.score+=500;}
       paintScore();
-      const mode=battleMode?(teamMode?"teams":"ffa"):"practice",name=localFighter.name;
+      const mode=bossMode?"boss":battleMode?(teamMode?"teams":"ffa"):"practice",name=localFighter.name;
       const previous=bestFor(mode,name);
       const newBest=matchStats.score>(previous?.score||0);
       if(!previous||newBest){
@@ -3041,7 +3340,10 @@
     function endRound() {
       if(roundFinished) return;
       roundFinished = true;
-      if(net.inMatch){if(net.isHost)netSend("yarn:end");paintNetReplay();}
+      if(net.inMatch){
+        if(net.isHost)netSend("yarn:end",bossMode?packBossState(performance.now()):undefined);
+        paintNetReplay();
+      }
       weaponSelect.disabled=false;fighters.forEach(clearToyTrail);
       pressed.clear();
       jumpQueued = false;
@@ -3051,16 +3353,829 @@
       boostTrail.visible = false;
       botEffects.forEach(effect=>{effect.group.visible=false});
       roundReady.hidden=true;
-      if(battleMode){
+      if(bossMode){
+        bearDanger.visible=false;bearWarning.hidden=true;if(battlefieldWarning)battlefieldWarning.visible=false;if(fieldShock)fieldShock.visible=false;
+        const remaining=aliveVehicles().length;
+        roundTitle.textContent=bearBoss.hp<=0?"곰인형 격파!":bearController?"곰인형 승리!":"보스전 실패";
+        roundScore.textContent="곰인형 체력 "+Number(bearBoss.hp.toFixed(1))+" / "+bearBoss.maxHp+
+          " · 남은 탑승물 "+remaining+" / "+vehicleUnits.length;
+      }else if(battleMode){
         roundTitle.textContent=winningTitle();
         roundScore.textContent=`${localFighter.name} 체력 ${localFighter.hp}칸 · 생존 ${fighters.filter(f=>f.hp>0).length}명`;
       } else {
         roundTitle.textContent="시간 종료!";
         roundScore.textContent=`쓰러뜨린 표적 ${targetsCleared}개`;
       }
-      saveRoundRecord(battleMode&&winningTeam()===localFighter.team);
+      saveRoundRecord(bossMode?(bearIsLocal()?bearBoss.hp>0:bearBoss.hp<=0):battleMode&&winningTeam()===localFighter.team);
       roundEnd.hidden = false;
       replayButton.focus({preventScroll:true});
+    }
+
+    // Giant toy battlefield. Arcade vehicles and soft glowing toy projectiles.
+    const fieldSize=60, vehicleKinds={tank:{name:"장난감 탱크",speed:11,range:37,cooldown:.85,damage:3,skill:"별빛 포탄"},plane:{name:"장난감 전투기",speed:17,range:43,cooldown:.48,damage:1.5,skill:"별빛 연사"}};
+    let chosenVehicle="tank",fieldRoot=null,vehicleUnits=[],vehicleShots=[],vehicleHazards=[],vehicleBossClock=0;
+    let bearController=null;
+    const bearAbilitySeconds={slam:3.8,throw:6.5,charge:9};
+    const manualBearHp=180;
+    let bearReadyAt={slam:0,throw:0,charge:0},bearPlayerDamage=0,bearPlayerKos=0,bearThrowTarget=null;
+    const bearIsLocal=()=>bearController===localFighter;
+    const localVehicle=()=>vehicleUnits.find(v=>v.fighter===localFighter);
+    const aliveVehicles=()=>vehicleUnits.filter(v=>v.fighter.hp>0);
+    const roleName=type=>type==="bear"?"거대 곰인형":(vehicleKinds[type]?.name||vehicleKinds.tank.name);
+    const setTouchLabel=(key,label)=>document.querySelector('.touch-right [data-key="'+key+'"]').textContent=label;
+    const fieldCam=new THREE.Vector3(),fieldAim=new THREE.Vector3(),fieldWanted=new THREE.Vector3(),fieldLook=new THREE.Vector3();
+    const vehicleMap=document.getElementById("vehicle-map"),vehicleCtx=vehicleMap.getContext("2d"),vehicleInfo=document.getElementById("vehicle-info"),vehicleControl=document.getElementById("vehicle-controls");
+    const fieldColors=["#27a9b0","#ef786b","#edd15d","#a38be7"],fieldClamp=(n,lo=-57,hi=57)=>Math.max(lo,Math.min(hi,n));
+    const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+    const fieldDist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+    const toyShotMat=new THREE.MeshBasicMaterial({color:"#fff0ae"}),toySpecialMat=new THREE.MeshBasicMaterial({color:"#53e9ff"});
+    const yarnBallMat=matte("#ec7e8f"),fieldWarnMat=new THREE.MeshBasicMaterial({color:"#ff526b",transparent:true,opacity:.27,depthWrite:false,side:THREE.DoubleSide});
+    const fieldEdgeMat=new THREE.MeshBasicMaterial({color:"#ffbb9e",transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide});
+    let battlefieldWarning=null,fieldShock=null;
+    // Toy city, collapsing block buildings, aircraft motion, and boss encounter effects.
+    const cityBuildings=[],cityDebris=[],toyParticles=[];
+    const servicePad=new THREE.Vector3(0,0,43),cityParticleMats=["#ffdb83","#fbab89","#cbe6ef","#72ddd3"].map(c=>new THREE.MeshBasicMaterial({color:c}));
+    const cityGroundMat=matte("#a9a6a1"),cityWindow=matte("#f1dfa6"),cityRoofs=["#e58b77","#698ca5","#b8a0cb","#e2b777"].map(c=>matte(c));
+    const cityWalls=["#d7c2a8","#a7c6d2","#c9b4cd","#e6cc96"].map(c=>matte(c));
+    const fieldWeakMesh=new THREE.Group(),fieldWeakMat=new THREE.MeshBasicMaterial({color:"#ffe67d",transparent:true,opacity:.86});
+    bearBody.add(fieldWeakMesh);fieldWeakMesh.position.set(0,1.66,.86);fieldWeakMesh.visible=false;
+    oval(fieldWeakMesh,fieldWeakMat,[0,0,0],[.25,.25,.095]);
+    const weakRim= new THREE.Mesh(new THREE.TorusGeometry(.29,.045,10,40),new THREE.MeshBasicMaterial({color:"#fff5b8"}));fieldWeakMesh.add(weakRim);
+    for(const j of [-1,1])oval(fieldWeakMesh,bearDark,[j*.08,0,.09],[.035,.035,.016]);
+    const weakHud=document.getElementById("weak-hud"),switchButton=document.getElementById("vehicle-switch");
+    let fieldShake=0,fieldIntroDone=false,fieldTime=0,switchQueued=false,phaseNotice=0;
+    const weakWorld=new THREE.Vector3();
+    function addToyCity(){
+      const baseMat=matte("#788994"),stripe=matte("#d6efc9"),padMat=matte("#4e7c8a"),white=matte("#dcebdd");
+      // Broad avenues, play-brick buildings and a toy vehicle staging point.
+      for(const x of [-31,31]){
+        box(fieldRoot,cityGroundMat,[x,.028,0],[11,.04,94]);
+        for(let z=-44;z<45;z+=8)box(fieldRoot,white,[x,.054,z],[.24,.018,3.6]);
+      }
+      box(fieldRoot,cityGroundMat,[0,.03,-18],[110,.05,7]);
+      for(let x=-52;x<=52;x+=7)box(fieldRoot,white,[x,.057,-18],[3,.02,.18]);
+      for(const side of [-1,1]){
+        for(let i=0;i<4;i++){
+          const x=side*(i%2?45:23),z=-33+i*17,kind=(i+(side>0?1:0))%4,height=5+(i%3)*2.2,w=6.4,d=6.4;
+          const group=new THREE.Group();group.position.set(x,0,z);fieldRoot.add(group);
+          const pieces=[];
+          for(let level=0;level<3;level++){
+            const chunk=new THREE.Group(),hh=height/3;chunk.position.y=hh*(level+.5);group.add(chunk);
+            box(chunk,cityWalls[kind],[0,0,0],[w,hh-.09,d]);
+            for(const sign of [-1,1]){
+              for(const offset of [-1.55,1.55])box(chunk,cityWindow,[offset,.05,sign*(d/2+.014)],[1.35,hh*.46,.035]);
+              for(const offset of [-1.55,1.55])box(chunk,cityWindow,[sign*(w/2+.014),.05,offset],[.035,hh*.46,1.35]);
+            }
+            if(level===2){box(chunk,cityRoofs[kind],[0,hh*.5+.15,0],[w+.45,.3,d+.45]);box(chunk,cityRoofs[kind],[0,hh*.5+.62,0],[1.9,.7,1.9]);}
+            pieces.push({mesh:chunk,home:chunk.position.clone(),velocity:new THREE.Vector3(),spin:new THREE.Vector3()});
+          }
+          const b={group,pieces,x,z,h:height,dead:false,width:w,depth:d};cityBuildings.push(b);
+        }
+      }
+      // Staging pad is unmistakable from both the ground and the air.
+      box(fieldRoot,baseMat,[0,.025,43],[19,.06,17]);
+      box(fieldRoot,padMat,[0,.08,43],[15.8,.08,13.6]);
+      flatRing(fieldRoot,white,0,.14,43,5.6,5.95,56);
+      box(fieldRoot,white,[-1.6,.16,43],[.55,.03,5]);box(fieldRoot,white,[1.6,.16,43],[.55,.03,5]);box(fieldRoot,white,[0,.16,43],[3.25,.03,.55]);
+      for(const x of [-8.8,8.8])for(const z of [36,50]){box(fieldRoot,cityRoofs[0],[x,.32,z],[.75,.6,.75]);oval(fieldRoot,stripe,[x,.74,z],[.3,.25,.3]);}
+      for(const side of [-1,1]){
+        const x=side*15,z=46;
+        box(fieldRoot,cityWalls[1],[x,1.8,z],[7,3.6,8]);const roof=box(fieldRoot,cityRoofs[1],[x,3.7,z],[7.6,.4,8.8]);
+        box(fieldRoot,matte("#3c5569"),[x,1.35,z-4.03],[4.4,2.7,.1]);
+      }
+    }
+    function resetToyCity(){
+      cityDebris.length=0;
+      for(const b of cityBuildings){
+        b.dead=false;b.group.visible=true;
+        for(const p of b.pieces){p.mesh.position.copy(p.home);p.mesh.rotation.set(0,0,0);p.mesh.visible=true;}
+      }
+      for(const e of toyParticles)scene.remove(e.mesh);toyParticles.length=0;
+      fieldWeakMesh.visible=false;weakHud.hidden=true;fieldShake=0;fieldIntroDone=false;fieldTime=0;phaseNotice=0;switchQueued=false;
+    }
+    function burstToy(pos,color=0,count=9,size=.32){
+      for(let i=0;i<count&&toyParticles.length<100;i++){
+        const a=i*2.399+fieldTime*3,vel=new THREE.Vector3(Math.cos(a)*(3+(i%4)*1.4),2+(i%5)*1.25,Math.sin(a)*(3+(i%4)*1.4));
+        const mesh=shape(scene,unitBox,cityParticleMats[color%4],pos.toArray(),[size,size,size],false);
+        toyParticles.push({mesh,vel,life:.65+(i%3)*.16,full:.65+(i%3)*.16,scale:size});
+      }
+    }
+    function collapseCity(b,origin){
+      if(b.dead)return;b.dead=true;
+      for(let i=0;i<b.pieces.length;i++){
+        const p=b.pieces[i],d=new THREE.Vector3(b.x-origin.x,0,b.z-origin.z);
+        if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();
+        p.velocity.copy(d).multiplyScalar(4+i*2.3);p.velocity.y=3+i*1.6;p.spin.set(.8+i*.6,.8-i*.35,(i%2?1:-1)*1.4);
+        cityDebris.push({piece:p,age:0});
+      }
+      burstToy(new THREE.Vector3(b.x,b.h*.5,b.z),1,13,.46);
+      const observer=bearIsLocal()?bearRoot.position:localVehicle()?.g.position;
+      if(observer&&fieldDist(observer,b.group.position)<32)fieldShake=Math.max(fieldShake,.33);
+    }
+    function stepToyEffects(dt){
+      fieldTime+=dt;fieldShake=Math.max(0,fieldShake-dt*1.8);phaseNotice=Math.max(0,phaseNotice-dt);
+      for(let i=cityDebris.length-1;i>=0;i--){
+        const e=cityDebris[i],p=e.piece;e.age+=dt;
+        p.velocity.y-=13*dt;p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.rotation.x+=p.spin.x*dt;p.mesh.rotation.y+=p.spin.y*dt;p.mesh.rotation.z+=p.spin.z*dt;
+        if(p.mesh.position.y<.7){p.mesh.position.y=.7;p.velocity.y=0;p.velocity.x*=.65;p.velocity.z*=.65;p.spin.multiplyScalar(.64);}
+        if(e.age>2.0){cityDebris.splice(i,1);p.mesh.rotation.x=1.12;p.mesh.position.y=.73;}
+      }
+      for(let i=toyParticles.length-1;i>=0;i--){
+        const e=toyParticles[i];e.life-=dt;e.vel.y-=9*dt;e.mesh.position.addScaledVector(e.vel,dt);e.mesh.rotation.x+=dt*5;e.mesh.rotation.y+=dt*4;
+        e.mesh.scale.setScalar(e.scale*Math.max(.01,e.life/e.full));
+        if(e.life<=0){scene.remove(e.mesh);toyParticles.splice(i,1);}
+      }
+      fieldWeakMesh.visible=bearBoss.hp>0&&bearBoss.state==="recover";
+      if(fieldWeakMesh.visible){const q=1+.14*Math.sin(fieldTime*9);fieldWeakMesh.scale.setScalar(q);weakRim.rotation.z=fieldTime;fieldWeakMat.opacity=.66+.26*Math.sin(fieldTime*7)**2;}
+      weakHud.hidden=!fieldWeakMesh.visible&&!phaseNotice;
+      weakHud.textContent=phaseNotice?(bearBoss.phase===3?"3단계 · 폭주 모드!":"2단계 · 공격이 빨라진다!"):"약점 노출! 단추 피해 2배";
+    }
+    function applyCityCollision(v,previous){
+      const p=v.g.position;
+      for(const b of cityBuildings){
+        if(b.dead||p.y>b.h+1)continue;
+        if(Math.abs(p.x-b.x)<b.width*.5+1.05&&Math.abs(p.z-b.z)<b.depth*.5+1.05){
+          if(Math.abs(previous.x-b.x)>b.width*.5+1.05)p.x=previous.x;
+          else if(Math.abs(previous.z-b.z)>b.depth*.5+1.05)p.z=previous.z;
+          else{const dx=p.x-b.x,dz=p.z-b.z;if(Math.abs(dx)>Math.abs(dz))p.x=b.x+Math.sign(dx||1)*(b.width*.5+1.06);else p.z=b.z+Math.sign(dz||1)*(b.depth*.5+1.06);}
+          if(v.type==="plane")v.altitude=Math.min(22,Math.max(v.altitude,b.h+3));else v.speed*=.55;
+        }
+      }
+    }
+    function updateVehicleLabels(v){
+      document.querySelector('.touch-right [data-key="Space"]').textContent=v.type==="plane"?"상승":"점프";
+      document.body.classList.toggle("vehicle-tank",v.type==="tank");
+      vehicleControl.textContent=v.type==="tank"?"W/S 전후진 · A/D 회전 · 클릭 발사 · 우클릭 필살기":"W 가속 · S 감속 · A/D 선회 · Space 상승 · 클릭 발사 · 우클릭 필살기";
+      document.getElementById("equipped-weapon").textContent=vehicleKinds[v.type].name;
+    }
+    function replaceVehicleModel(v,type){
+      scene.remove(v.g);
+      const color=fieldColors[v.fighter.seat];
+      Object.assign(v,type==="tank"?makeToyTank(color):makeToyPlane(color));
+      v.type=type;
+      scene.add(v.g);
+    }
+    function exchangeVehicle(v,now){
+      if(v.fighter.hp<=0||fieldDist(v.g.position,servicePad)>10||now<(v.swapReady||0))return false;
+      const type=v.type==="tank"?"plane":"tank",p=v.g.position.clone();p.y=type==="plane"?1.0:0;
+      replaceVehicleModel(v,type);
+      Object.assign(v,{altitude:type==="plane"?10:0,speed:0,cooldown:.35,invuln:1.4,swapReady:now+2200});
+      v.g.position.copy(p);v.g.rotation.y=v.yaw;
+      burstToy(p.clone().add(new THREE.Vector3(0,1,0)),3,15,.35);
+      if(v.fighter===localFighter){updateVehicleLabels(v);placeVehicleCamera(1,true);}
+      return true;
+    }
+    switchButton.addEventListener("click",()=>{switchQueued=true;stage.focus({preventScroll:true});});
+    function playBossArrival(now,dt){
+      const remaining=roundStartsAt-now;
+      if(remaining<=2000){
+        if(!fieldIntroDone){fieldIntroDone=true;bearRoot.position.set(0,ground,0);bearBody.position.y=0;for(const {leg} of bearLegs)leg.rotation.x=0;for(const {arm} of bearArms)arm.rotation.x=.03;placeVehicleCamera(1,true);}
+        return false;
+      }
+      const t=Math.max(0,Math.min(1,1-(remaining-2000)/3200)),smooth=t*t*(3-2*t);
+      bearRoot.position.set(0,ground,-36+36*smooth);bearRoot.rotation.y=0;bearBody.position.y=.06*Math.sin(t*13*Math.PI);
+      for(const {leg,side} of bearLegs)leg.rotation.x=side*.38*Math.sin(t*13*Math.PI);
+      for(const {arm,side} of bearArms){arm.rotation.x=-.10+side*.35*Math.sin(t*13*Math.PI);arm.rotation.z=-side*.15;}
+      const x=32-19*smooth,z=19+4*smooth;
+      camera.position.set(x,13+4*smooth,z);camera.lookAt(bearRoot.position.x,8,bearRoot.position.z+2);
+      roundReady.textContent="거대 곰인형 출현!";roundReady.hidden=false;
+      punchQueued=specialQueued=jumpQueued=switchQueued=false;renderer.render(scene,camera);return true;
+    }
+
+    function makeToyTank(color){
+      const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+      const shell=matte(color,.45),dark=matte("#3b3449"),rim=matte("#9a92a0"),accent=matte("#ffe0a0",.55);
+      for(const s of [-1,1]){
+        box(body,dark,[s*1.04,.44,0],[.66,.75,3.12]);
+        for(let k=0;k<6;k++){
+          const z=-1.24+k*.50;
+          const wheel=shape(body,unitCylinder,rim,[s*1.37,.43,z],[.33,.09,.33]);wheel.rotation.z=Math.PI/2;
+          const hub=shape(body,unitCylinder,dark,[s*1.43,.43,z],[.16,.06,.16]);hub.rotation.z=Math.PI/2;
+        }
+        for(let k=0;k<9;k++)box(body,rim,[s*1.04,.85,-1.34+k*.335],[.67,.09,.09]);
+      }
+      box(body,shell,[0,.83,0],[1.64,.65,2.8]);box(body,accent,[0,1.22,-.72],[1.42,.10,.72]);
+      const turret=new THREE.Group();turret.position.set(0,1.38,0);body.add(turret);
+      oval(turret,shell,[0,.14,0],[.83,.47,.83]);box(turret,dark,[0,.52,-.13],[.53,.12,.48]);
+      cord(turret,shell,[0,.13,.45],[0,.13,1.90],.16);cord(turret,accent,[0,.13,1.64],[0,.13,1.99],.23);
+      // Tiny pilot peeking through the toy hatch.
+      oval(turret,bearCream,[0,.72,-.18],[.29,.29,.29]);
+      for(const s of [-1,1])oval(turret,bearDark,[s*.10,.75,.082],[.035,.042,.025]);
+      return {g,body,turret};
+    }
+    function makeToyPlane(color){
+      const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+      const shell=matte(color,.38),dark=matte("#3e435b"),accent=matte("#fbe0a4"),glass=new THREE.MeshStandardMaterial({color:"#81cbe2",metalness:.22,roughness:.23});
+      oval(body,shell,[0,.10,0],[.60,.44,1.85]);oval(body,accent,[0,.08,1.56],[.41,.35,.62]);
+      oval(body,glass,[0,.43,.30],[.38,.28,.72]);
+      const flaps=[],exhausts=[],contrails=[];
+      const glow=new THREE.MeshBasicMaterial({color:"#a7f6ff",transparent:true,opacity:.78,depthWrite:false}),trailMat=new THREE.MeshBasicMaterial({color:"#e6fdff",transparent:true,opacity:.32,depthWrite:false});
+      for(const s of [-1,1]){
+        const wing=box(body,shell,[s*1.17,.02,-.16],[1.95,.14,.78]);wing.rotation.y=-s*.38;
+        const tip=box(body,accent,[s*2.02,.025,-.53],[.38,.16,.62]);tip.rotation.y=-s*.34;
+        const tail=box(body,shell,[s*.61,.07,-1.30],[.96,.12,.47]);tail.rotation.y=-s*.30;
+        oval(body,dark,[s*.40,.01,-1.20],[.26,.25,.52]);oval(body,accent,[s*.40,.01,-1.63],[.22,.22,.14]);
+        const flap=new THREE.Group();flap.position.set(s*1.31,.02,-.49);body.add(flap);
+        box(flap,accent,[0,0,-.12],[1.31,.11,.36]);flap.rotation.y=-s*.32;flaps.push({mesh:flap,side:s});
+        const flame=oval(body,glow,[s*.40,.01,-1.91],[.17,.15,.42]);flame.castShadow=false;exhausts.push(flame);
+        const streak=oval(body,trailMat,[s*2.05,.02,-2.05],[.065,.055,1.48]);streak.castShadow=false;contrails.push(streak);
+      }
+      const fin=box(body,shell,[0,.55,-1.25],[.14,.87,.62]);fin.rotation.x=-.28;
+      box(body,accent,[0,.94,-1.35],[.16,.16,.44]);
+      return {g,body,turret:null,flaps,exhausts,contrails,trailMat};
+    }
+    function makeBattlefield(){
+      if(fieldRoot)return;
+      fieldRoot=new THREE.Group();scene.add(fieldRoot);fieldRoot.visible=false;
+      const groundMat=matte("#a5b38b"),pathMat=matte("#a6a09d"),lineMat=matte("#f7e4bc"),earthMat=matte("#c7a888"),blockMats=["#b7c9ca","#d8a4a0","#e8c48c","#9cabba"].map(c=>matte(c));
+      box(fieldRoot,groundMat,[0,-.28,0],[120,.55,120]);
+      for(let i=-50;i<=50;i+=10){
+        box(fieldRoot,lineMat,[i,.006,0],[.055,.015,120]);box(fieldRoot,lineMat,[0,.006,i],[120,.015,.055]);
+      }
+      // Broad avenues and two toy airstrips, unobstructed central battle space.
+      box(fieldRoot,pathMat,[0,.02,-43],[112,.035,8]);
+      box(fieldRoot,pathMat,[0,.02,43],[112,.035,8]);
+      for(const z of [-43,43])for(let x=-53;x<=53;x+=7)box(fieldRoot,lineMat,[x,.045,z],[3.5,.015,.22]);
+      flatRing(fieldRoot,matte("#e7d6a3"),0,.021,0,19.8,20.15,72);
+      flatRing(fieldRoot,matte("#e7d6a3"),0,.021,0,39.8,40.05,96);
+      for(let i=0;i<24;i++){
+        const a=i*Math.PI/12,x=Math.sin(a)*53,z=Math.cos(a)*53,h=1.4+(i%4)*.8;
+        // Rounded toy scenery stays on the edge, leaving the road free.
+        const hill=oval(fieldRoot,earthMat,[x,-.35,z],[4.4,h,3.2]);hill.rotation.y=a;
+        const post=box(fieldRoot,blockMats[i%4],[Math.sin(a)*59,1.15,Math.cos(a)*59],[2.15,2.3,2.15]);post.rotation.y=a;
+      }
+      for(const z of [-59,59])box(fieldRoot,matte("#b19576"),[0,.50,z],[120,1,.55]);
+      for(const x of [-59,59])box(fieldRoot,matte("#b19576"),[x,.50,0],[.55,1,120]);
+      // Huge surrounding toy-block skyline, beyond the vehicle boundary.
+      const roofMat=matte("#b47675"),windowMat=matte("#f6dea0"),wallMat=matte("#c4b197");
+      for(const side of [-1,1]){
+        for(let i=0;i<6;i++){
+          const z=-48+i*19,x=side*67,h=4+(i%3)*2.2,mat=blockMats[(i+(side>0?1:0))%4];
+          box(fieldRoot,mat,[x,h/2,z],[8.4,h,9.2]);
+          box(fieldRoot,roofMat,[x,h+.22,z],[9,.44,9.7]);
+          for(let k=0;k<2;k++)box(fieldRoot,windowMat,[x-side*4.22,2+k*2,z],[.10,1.15,3]);
+        }
+      }
+      for(let i=0;i<5;i++){
+        const x=-46+i*23,h=5+(i%2)*3;
+        box(fieldRoot,wallMat,[x,h/2,-67],[7,h,7]);
+        box(fieldRoot,blockMats[i%4],[x,h+.45,-67],[8,.9,8]);
+        cord(fieldRoot,matte("#786a76"),[x,h+.9,-67],[x,h+4,-67],.14);
+        box(fieldRoot,blockMats[(i+1)%4],[x+1.1,h+3,-67],[2.4,1.2,.15]);
+      }
+      addToyCity();
+      battlefieldWarning=new THREE.Group();fieldRoot.add(battlefieldWarning);
+      const disc=new THREE.Mesh(new THREE.CircleGeometry(1,64),fieldWarnMat);disc.rotation.x=-Math.PI/2;disc.position.y=.075;battlefieldWarning.add(disc);
+      flatRing(battlefieldWarning,fieldEdgeMat,0,.08,0,.98,1.025,64);battlefieldWarning.visible=false;
+      fieldShock=new THREE.Group();fieldRoot.add(fieldShock);flatRing(fieldShock,fieldEdgeMat,0,.11,0,.93,1.02,64);fieldShock.visible=false;
+    }
+    function readBossControls() {
+      return {
+        turn: Number(pressed.has("KeyA") || pressed.has("ArrowLeft")) - Number(pressed.has("KeyD") || pressed.has("ArrowRight")),
+        drive: Number(pressed.has("KeyW") || pressed.has("ArrowUp")) - Number(pressed.has("KeyS") || pressed.has("ArrowDown")),
+        up: pressed.has("Space") || jumpQueued,
+        fire: punchQueued || pressed.has("KeyJ"),
+        special: specialQueued,
+        swap: switchQueued
+      };
+    }
+    function receiveBossControls(data) {
+      if (!net.inMatch || !net.isHost || !bossMode || data?.matchId !== net.matchId) return;
+      const previous = netBoss.controls.get(data.seat);
+      netBoss.controls.set(data.seat, {
+        ...data, receivedAt: performance.now(),
+        fire: data.fire || !!previous?.fire,
+        special: data.special || !!previous?.special,
+        swap: data.swap || !!previous?.swap
+      });
+    }
+    function resetBossNetwork() {
+      netBoss.controls.clear();
+      netBoss.snapshot = null;
+      netBoss.bearSeen=false;
+      netBoss.lastSend = -Infinity;
+      for (const mesh of [...netBoss.shots, ...netBoss.hazards]) scene.remove(mesh);
+      netBoss.shots = [];
+      netBoss.hazards = [];
+    }
+    function packBossState(now) {
+      const place = p => [r2(p.x), r2(p.y), r2(p.z)];
+      const marker = mesh => mesh.visible ? [...place(mesh.position), r2(mesh.scale.x)] : null;
+      return {
+        matchId: net.matchId,
+        bearPlayer: bearController?{
+          damage:bearPlayerDamage,kos:bearPlayerKos,
+          cooldowns:Object.fromEntries(Object.entries(bearReadyAt).map(([kind,ready])=>[kind,Math.max(0,Math.round(ready-now))]))
+        }:null,
+        remaining: Math.max(0, Math.round(roundDeadline - now)),
+        boss: [...place(bearRoot.position), r2(bearRoot.rotation.y), bearBoss.hp, bearBoss.phase,
+          r2(bearBody.rotation.x), r2(bearBody.position.y),
+          ...bearArms.map(({arm}) => r2(arm.rotation.x)),
+          ...bearLegs.map(({leg}) => r2(leg.rotation.x)), r2(bearBoss.flash)],
+        vehicles: vehicleUnits.map(v => ({
+          seat: v.fighter.seat, type: v.type, p: place(v.g.position), yaw: r2(v.yaw),
+          roll: r2(v.body.rotation.z), pitch: r2(v.body.rotation.x),
+          turret: r2(v.turret?.rotation.y ?? 0), speed: r2(v.speed), hp: v.fighter.hp,
+          special: Math.max(0, Math.round(v.special - now)),
+          swap: Math.max(0, Math.round((v.swapReady || 0) - now)),
+          blink: !v.g.visible && v.fighter.hp > 0, damage: v.damageDealt || 0, kos: v.bossKos || 0
+        })),
+        city: cityBuildings.map(b => b.dead),
+        warning: marker(battlefieldWarning), warningText: bearWarning.hidden ? "" : bearWarning.textContent,
+        shock: marker(fieldShock), weak: fieldWeakMesh.visible,
+        notice: weakHud.hidden ? "" : weakHud.textContent,
+        shots: vehicleShots.slice(-48).map(s => [...place(s.mesh.position), s.mesh.material === toySpecialMat ? 1 : 0]),
+        hazards: vehicleHazards.slice(-24).map(s => place(s.mesh.position))
+      };
+    }
+    function syncBossProjectiles(list, meshes, hazard) {
+      while (meshes.length > list.length) scene.remove(meshes.pop());
+      list.forEach((p, i) => {
+        const size = hazard ? .85 : p[3] ? .53 : .26;
+        const material = hazard ? yarnBallMat : p[3] ? toySpecialMat : toyShotMat;
+        if (!meshes[i]) meshes[i] = shape(scene, unitSphere, material, p.slice(0,3), [size, size, size], false);
+        const mesh = meshes[i];
+        mesh.material = material;
+        mesh.position.set(p[0], p[1], p[2]);
+        mesh.scale.setScalar(size);
+      });
+    }
+    function receiveBossState(data) {
+      if (!net.inMatch || net.isHost || !bossMode || roundFinished ||
+          data?.matchId !== net.matchId || !Array.isArray(data.boss) || !Array.isArray(data.vehicles)) return;
+      const now = performance.now();
+      netBoss.snapshot = {...data, receivedAt: now};
+      const [x,y,z,yaw,hp,phase] = data.boss;
+      if (bearBoss.hp !== hp || bearBoss.phase !== phase) {
+        bearBoss.hp = hp;
+        bearBoss.phase = phase;
+        paintBoss();
+      }
+      if(!netBoss.bearSeen){
+        bearRoot.position.set(x,y,z);bearRoot.rotation.y=yaw;netBoss.bearSeen=true;
+      }
+      if(bearIsLocal()&&data.bearPlayer){
+        const state=data.bearPlayer;
+        matchStats.damage=state.damage;matchStats.kos=state.kos;
+        matchStats.score=Math.round(state.damage*100)+state.kos*300;
+        paintScore();
+        for(const kind of Object.keys(bearAbilitySeconds))bearReadyAt[kind]=now+(state.cooldowns?.[kind]||0);
+      }
+      bearBody.rotation.x = data.boss[6];
+      bearBody.position.y = data.boss[7];
+      bearArms.forEach(({arm,side}, i) => {arm.rotation.x = data.boss[8+i];arm.rotation.z = -side*.14;});
+      bearLegs.forEach(({leg}, i) => {leg.rotation.x = data.boss[10+i];});
+      bearBrown.emissive.set("#ffb283");
+      bearBrown.emissiveIntensity = data.boss[12] * 3.6;
+      for (const state of data.vehicles) {
+        const v = vehicleUnits.find(unit => unit.fighter.seat === state.seat);
+        if (!v) continue;
+        if (v.type !== state.type) {
+          replaceVehicleModel(v, state.type);
+          v.g.position.set(...state.p);
+          if (v.fighter === localFighter) updateVehicleLabels(v);
+        }
+        v.replica = state;
+        v.special = now + state.special;
+        v.swapReady = now + state.swap;
+        if (v.fighter.hp !== state.hp) {
+          if (v.fighter === localFighter && state.hp < v.fighter.hp) fieldShake = .48;
+          v.fighter.hp = state.hp;
+          paintFighter(v.fighter);
+        }
+        if (v.fighter === localFighter) {
+          matchStats.damage = state.damage;
+          matchStats.kos = state.kos;
+          matchStats.score = Math.round(state.damage * 100) + state.kos * 300;
+          paintScore();
+        }
+      }
+      data.city.forEach((dead, i) => {if (dead && cityBuildings[i] && !cityBuildings[i].dead) collapseCity(cityBuildings[i], bearRoot.position);});
+      for (const [mesh, state] of [[battlefieldWarning,data.warning],[fieldShock,data.shock]]) {
+        mesh.visible = Boolean(state);
+        if (state) {mesh.position.set(...state.slice(0,3));mesh.scale.setScalar(state[3]);}
+      }
+      bearWarning.hidden = !data.warningText;
+      bearWarning.textContent = data.warningText;
+      syncBossProjectiles(data.shots, netBoss.shots, false);
+      syncBossProjectiles(data.hazards, netBoss.hazards, true);
+    }
+    function stepOnlineBossGuest(dt, now) {
+      if (roundFinished) {renderer.render(scene,camera);return;}
+      const snapshot = netBoss.snapshot;
+      const ready = snapshot || now >= roundStartsAt;
+      if (!snapshot && !fieldIntroDone && roundStartsAt !== null && playBossArrival(now,dt)) return;
+      if (!ready) {
+        roundReady.hidden = false;
+        roundReady.textContent = "준비 " + Math.max(1, Math.ceil((roundStartsAt-now)/1000));
+      } else {
+        roundReady.hidden = true;
+        const input = readBossControls();
+        if (now - netBoss.lastSend >= 50 || punchQueued || specialQueued || switchQueued || jumpQueued) {
+          netBoss.lastSend = now;
+          netSend("yarn:boss:input", {...input,matchId:net.matchId});
+        }
+      }
+      punchQueued = specialQueued = jumpQueued = switchQueued = false;
+      if (snapshot) {
+        paintClock(Math.max(0, snapshot.remaining - Math.min(250, now - snapshot.receivedAt)));
+        const ease = 1 - Math.exp(-15*dt);
+        const [bx,by,bz,yaw]=snapshot.boss,p=bearRoot.position;
+        p.x+=(bx-p.x)*ease;p.y+=(by-p.y)*ease;p.z+=(bz-p.z)*ease;
+        bearRoot.rotation.y+=angleDiff(yaw,bearRoot.rotation.y)*ease;
+        for (const v of vehicleUnits) {
+          const state = v.replica;
+          if (!state) continue;
+          const p = v.g.position;
+          p.x += (state.p[0]-p.x)*ease;p.y += (state.p[1]-p.y)*ease;p.z += (state.p[2]-p.z)*ease;
+          v.yaw += angleDiff(state.yaw,v.yaw)*ease;
+          v.g.rotation.y = v.yaw;
+          v.body.rotation.x += (state.pitch-v.body.rotation.x)*ease;
+          v.body.rotation.z += (state.roll-v.body.rotation.z)*ease;
+          v.speed = state.speed;
+          v.g.visible = state.hp>0 && !state.blink;
+          if (v.turret) v.turret.rotation.y += angleDiff(state.turret,v.turret.rotation.y)*ease;
+          if (v.type === "plane") animateFlightDetails(v,dt,state.roll/.65,state.pitch);
+        }
+        stepToyEffects(dt);
+        fieldWeakMesh.visible = snapshot.weak;
+        weakHud.hidden = !snapshot.notice;
+        weakHud.textContent = snapshot.notice;
+      }
+      placeVehicleCamera(dt);
+      paintVehicleHUD(now);
+      renderer.render(scene,camera);
+    }
+    function animateFlightDetails(v,dt,steer,pitch) {
+      v.body.position.y=.04*Math.sin(fieldTime*8+v.index);
+      const energy=Math.max(.1,Math.min(1,(v.speed-10)/12));
+      for(const {mesh,side} of v.flaps)mesh.rotation.x+=((side*steer*.35-pitch*.6)-mesh.rotation.x)*(1-Math.exp(-8*dt));
+      for(const flame of v.exhausts){flame.scale.z=.29+energy*.75+.06*Math.sin(fieldTime*28+v.index);flame.position.z=-1.65-flame.scale.z*.65;}
+      for(const trail of v.contrails){trail.scale.z=.5+energy*2.15+Math.abs(steer)*.75;trail.position.z=-.55-trail.scale.z;}
+      v.trailMat.opacity=.12+energy*.22+Math.abs(steer)*.16;
+    }
+
+    function clearVehicleBattle(){
+      resetBossNetwork();
+      if(fieldRoot)fieldRoot.visible=false;
+      activeArena.root.visible=true;scene.background.set(activeArena.sky);scene.fog.color.set(activeArena.sky);
+      document.getElementById("arena-name").textContent=activeArena.name;
+      setTouchLabel("Space","점프");
+      setTouchLabel("KeyJ","공격");
+      setTouchLabel("KeyK","필살기");
+      bearController=null;
+      bearReadyAt={slam:0,throw:0,charge:0};
+      bearPlayerDamage=bearPlayerKos=0;bearThrowTarget=null;
+      for(const v of vehicleUnits)scene.remove(v.g);
+      vehicleUnits=[];
+      for(const p of vehicleShots)scene.remove(p.mesh);
+      for(const p of vehicleHazards)scene.remove(p.mesh);
+      vehicleShots=[];vehicleHazards=[];resetToyCity();switchButton.hidden=true;
+      bearRoot.scale.setScalar(1.14);
+      bearBoss.radius=1.12;bearBoss.maxHp=40;
+      scene.fog.near=18;scene.fog.far=37;camera.far=70;camera.fov=44;camera.updateProjectionMatrix();
+      Object.assign(keyLight.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:38});keyLight.shadow.camera.updateProjectionMatrix();keyLight.position.set(-5,10,5);
+      vehicleMap.hidden=true;vehicleInfo.hidden=true;vehicleControl.hidden=true;document.body.classList.remove("vehicle-mode","vehicle-tank","bear-player-mode");
+    }
+    function resetVehicleBattle(){
+      clearVehicleBattle();
+      if(!bossMode)return;
+      makeBattlefield();resetToyCity();fieldRoot.visible=true;activeArena.root.visible=false;
+      scene.background.set("#a5bfcc");scene.fog.color.set("#a5bfcc");scene.fog.near=80;scene.fog.far=180;camera.far=230;camera.fov=58;camera.updateProjectionMatrix();
+      Object.assign(keyLight.shadow.camera,{left:-64,right:64,top:64,bottom:-64,near:.5,far:180});keyLight.shadow.camera.updateProjectionMatrix();keyLight.position.set(-32,66,36);
+      for(const f of fighters){f.root.visible=false;f.meter.hidden=true;}
+      dummy.visible=false;for(const p of pickups)p.root.visible=false;
+      document.getElementById("arena-name").textContent="거대 장난감 전장";
+      bearRoot.visible=true;bearRoot.scale.setScalar(4.55);bearRoot.position.set(0,ground,-36);bearRoot.rotation.y=0;
+      const bearSeat=net.inMatch?net.bearSeat:chosenVehicle==="bear"?localFighter.seat:null;
+      bearController=fighters.find(f=>f.seat===bearSeat)||null;
+      const maxHp=bearController?manualBearHp:240;
+      Object.assign(bearBoss,{maxHp,hp:maxHp,radius:5.0,state:"idle",age:0,cooldown:3,phase:1,walk:0,flash:0,kind:"slam"});
+      battlefieldWarning.visible=false;fieldShock.visible=false;vehicleBossClock=0;paintBoss();
+      const pos=[[0,39],[-13,32],[14,32],[-4,22]];
+      for(let i=0;i<4;i++){
+        const fighter=fighters[i],seat=fighter.seat;
+        if(fighter===bearController)continue;
+        const member=net.inMatch?net.roster.find(p=>p.seat===seat):null;
+        const type=member?.vehicle==="plane"||!member&&(i===0?chosenVehicle==="plane":seat%2===0)?"plane":"tank";
+        const color=fieldColors[seat],rig=type==="tank"?makeToyTank(color):makeToyPlane(color);
+        const [x,z]=pos[seat],alt=type==="plane"?10:0;
+        rig.g.position.set(x,alt,z);rig.g.rotation.y=Math.atan2(-x,-z);scene.add(rig.g);
+        vehicleUnits.push({...rig,type,index:i,yaw:rig.g.rotation.y,speed:0,altitude:alt,cooldown:.3+seat*.45,special:0,invuln:0,flash:0,fighter});
+      }
+      vehicleMap.hidden=false;vehicleInfo.hidden=false;vehicleControl.hidden=false;switchButton.hidden=false;document.body.classList.add("vehicle-mode");
+      if(bearIsLocal()){
+        document.body.classList.add("bear-player-mode");
+        switchButton.hidden=true;
+        setTouchLabel("Space","털실 공");
+        setTouchLabel("KeyJ","내려치기");
+        setTouchLabel("KeyK","돌진");
+        vehicleControl.textContent="W/S 전후진 · A/D 회전 · 클릭 내려치기 · Space 앞쪽에 털실 공 · 우클릭 돌진";
+        document.getElementById("equipped-weapon").textContent=roleName("bear");
+      }else updateVehicleLabels(localVehicle());
+      placeVehicleCamera(1,true);paintVehicleHUD(performance.now());
+    }
+    function placeVehicleCamera(dt,instant=false){
+      if(bearIsLocal()){
+        const p=bearRoot.position, x=Math.sin(bearRoot.rotation.y), z=Math.cos(bearRoot.rotation.y);
+        fieldWanted.set(p.x-x*30,p.y+21,p.z-z*30);
+        fieldLook.set(p.x+x*13,p.y+8,p.z+z*13);
+      }else{
+        const own=localVehicle(),v=own?.fighter.hp>0?own:aliveVehicles()[0]||own;
+        if(!v)return;
+        const p=v.g.position,frontX=Math.sin(v.yaw),frontZ=Math.cos(v.yaw),flying=v.type==="plane";
+        fieldWanted.set(p.x-frontX*(flying?16:20),p.y+(flying?7.5:12),p.z-frontZ*(flying?16:20));
+        fieldLook.set(p.x+frontX*10,p.y+(flying?-.8:5.5),p.z+frontZ*10);
+      }
+      const k=instant?1:1-Math.exp(-5.5*dt);fieldCam.lerp(fieldWanted,k);fieldAim.lerp(fieldLook,k);
+      camera.position.copy(fieldCam);
+      if(fieldShake>0){camera.position.x+=Math.sin(fieldTime*43)*fieldShake*.85;camera.position.y+=Math.sin(fieldTime*55)*fieldShake*.60;}
+      camera.lookAt(fieldAim);camera.updateMatrixWorld();
+    }
+    function paintVehicleHUD(now){
+      if(bearIsLocal()){
+        const seconds=kind=>Math.max(0,Math.ceil((bearReadyAt[kind]-now)/1000));
+        const ready=kind=>seconds(kind)?seconds(kind)+"초":"준비";
+        vehicleInfo.textContent="남은 상대 "+aliveVehicles().length+"/"+vehicleUnits.length;
+        specialStatus.textContent="내려치기 "+ready("slam")+" · 털실 공 "+ready("throw")+" · 돌진 "+ready("charge");
+        specialReadout.classList.toggle("cooldown",seconds("charge")>0);
+        specialFill.style.transform="scaleX("+Math.min(1,1-Math.max(0,bearReadyAt.charge-now)/(bearAbilitySeconds.charge*1000))+")";
+      }else{
+        const v=localVehicle();
+        if(!v)return;
+        vehicleInfo.textContent=(v.type==="plane"?"고도 "+Math.round(v.g.position.y):"속도 "+Math.abs(v.speed).toFixed(0))+
+          " · 차량 생존 "+aliveVehicles().length+"/"+vehicleUnits.length;
+        const canSwap=v.fighter.hp>0&&fieldDist(v.g.position,servicePad)<=10&&now>=(v.swapReady||0);
+        switchButton.disabled=!canSwap;switchButton.textContent=canSwap?"E · "+(v.type==="tank"?"전투기로 교체":"탱크로 교체"):"정비소에서 E 교체";
+        const remaining=Math.max(0,v.special-now);
+        specialStatus.textContent=vehicleKinds[v.type].skill+(remaining?" "+Math.ceil(remaining/1000)+"초":" 준비!");
+        specialReadout.classList.toggle("cooldown",remaining>0);specialFill.style.transform="scaleX("+(1-remaining/15000)+")";
+      }
+      const c=vehicleCtx,w=vehicleMap.width,h=vehicleMap.height,toX=x=>w/2+x*w/126,toY=z=>h/2+z*h/126;
+      c.clearRect(0,0,w,h);c.fillStyle="#193a42";c.fillRect(0,0,w,h);c.strokeStyle="#82a49b";c.lineWidth=2;c.strokeRect(4,4,w-8,h-8);
+      c.strokeStyle="#55736d";c.lineWidth=1;for(let i=20;i<w;i+=20){c.beginPath();c.moveTo(i,4);c.lineTo(i,h-4);c.stroke();c.beginPath();c.moveTo(4,i);c.lineTo(w-4,i);c.stroke();}
+      c.fillStyle="#709b9b";for(const b of cityBuildings)if(!b.dead)c.fillRect(toX(b.x)-3,toY(b.z)-3,6,6);
+      c.fillStyle="#c4f5cb";c.fillRect(toX(0)-5,toY(43)-5,10,10);
+      c.fillStyle=bearIsLocal()?"#ffffff":"#f49791";c.beginPath();c.arc(toX(bearRoot.position.x),toY(bearRoot.position.z),8,0,Math.PI*2);c.fill();
+      for(const a of vehicleUnits){if(a.fighter.hp<=0)continue;c.fillStyle=a.index===0?"#ffffff":fieldColors[a.fighter.seat];c.save();c.translate(toX(a.g.position.x),toY(a.g.position.z));c.rotate(-a.yaw+Math.PI);c.beginPath();c.moveTo(0,-7);c.lineTo(5,5);c.lineTo(-5,5);c.closePath();c.fill();c.restore();}
+    }
+    function toyFire(v,superShot=false){
+      if(v.cooldown>0||v.fighter.hp<=0||bearBoss.hp<=0)return;
+      const def=vehicleKinds[v.type],dist=fieldDist(v.g.position,bearRoot.position);v.cooldown=superShot?.65:def.cooldown;
+      const p=v.g.position.clone();p.y+=v.type==="tank"?1.6:.2;
+      if(v.type==="tank"&&v.turret)v.turret.rotation.y=angleDiff(Math.atan2(bearRoot.position.x-p.x,bearRoot.position.z-p.z),v.yaw);
+      // Arcade aim assist: nearby bear is the sole target. Otherwise a harmless glowing shot travels ahead.
+      const weak=fieldWeakMesh.visible&&dist<=def.range+bearBoss.radius&&
+        (bearController||v.fighter.ctrl!=="ai");
+      bearRoot.updateMatrixWorld(true);
+      const target=weak?fieldWeakMesh.getWorldPosition(new THREE.Vector3()):dist<=def.range+bearBoss.radius?bearRoot.position.clone().add(new THREE.Vector3(0,v.type==="plane"?9:5,0)):
+        p.clone().add(new THREE.Vector3(Math.sin(v.yaw)*def.range,0,Math.cos(v.yaw)*def.range));
+      const mesh=oval(scene,superShot?toySpecialMat:toyShotMat,p.toArray(),superShot?[.53,.53,.53]:[.24,.24,.36]);mesh.castShadow=false;
+      vehicleShots.push({mesh,target,owner:v,damage:(superShot?def.damage*4:def.damage)*(weak?2:1),weak,hit:dist<=def.range+bearBoss.radius,life:2.5});
+      v.flash=.13;
+    }
+    function hurtVehicle(v,amount){
+      if(v.fighter.hp<=0||v.invuln>0)return;
+      const before=v.fighter.hp;
+      v.fighter.hp=Math.max(0,before-amount);v.invuln=1.2;paintFighter(v.fighter);burstToy(v.g.position.clone().add(new THREE.Vector3(0,.8,0)),1,9,.27);if(v.index===0)fieldShake=.48;
+      const defeated=v.fighter.hp===0;
+      if(defeated){v.g.visible=false;v.speed=0;}
+      if(bearController){
+        const dealt=before-v.fighter.hp;
+        bearPlayerDamage+=dealt;
+        bearPlayerKos+=Number(defeated);
+        if(bearIsLocal())creditPlayerHit(dealt,defeated);
+      }
+    }
+    function fieldBossAttack(kind,target,manual=false){
+      bearBoss.kind=kind;bearBoss.state="windup";bearBoss.age=0;
+      bearThrowTarget=manual&&kind==="throw"?target:null;
+      if(manual&&kind!=="throw"){
+        bearBoss.direction.set(Math.sin(bearRoot.rotation.y),0,Math.cos(bearRoot.rotation.y));
+      }else{
+        bearBoss.direction.copy(target.g.position).sub(bearRoot.position);
+        bearBoss.direction.y=0;bearBoss.direction.normalize();
+        bearRoot.rotation.y=Math.atan2(bearBoss.direction.x,bearBoss.direction.z);
+      }
+      battlefieldWarning.position.copy(kind==="throw"?target.g.position:bearRoot.position);battlefieldWarning.position.y=0;
+      battlefieldWarning.scale.setScalar(kind==="throw"?8:kind==="slam"?(bearBoss.phase===3?22:17):12);battlefieldWarning.visible=true;
+      bearWarning.textContent=kind==="throw"?"털실 공이 날아온다!":kind==="slam"?"거대 충격파! 원 밖으로!":"곰인형 돌진!";
+      bearWarning.hidden=false;
+    }
+    function stepFieldBoss(dt,now,controls){
+      const alive=aliveVehicles();if(!alive.length||bearBoss.hp<=0)return;
+      const manual=Boolean(bearController&&bearController.ctrl!=="ai");
+      const target=alive.reduce((a,b)=>fieldDist(a.g.position,bearRoot.position)<fieldDist(b.g.position,bearRoot.position)?a:b),p=bearRoot.position;
+      const distance=fieldDist(target.g.position,p),rage=bearBoss.phase>=2,frenzy=bearBoss.phase===3;
+      bearBoss.age+=dt;bearBoss.flash=Math.max(0,bearBoss.flash-dt);bearBrown.emissive.set("#ffb283");bearBrown.emissiveIntensity=bearBoss.flash*3.6;
+      let armPose=.06,walk=0;
+      if(bearBoss.state==="idle"&&manual){
+        const turn=controls?.turn||0,drive=controls?.drive||0;
+        bearRoot.rotation.y+=turn*(frenzy?1.38:1.12)*dt;
+        walk=drive*(frenzy?13:rage?11.3:9.5);
+        p.x=fieldClamp(p.x+Math.sin(bearRoot.rotation.y)*walk*dt,-48,48);
+        p.z=fieldClamp(p.z+Math.cos(bearRoot.rotation.y)*walk*dt,-48,48);
+        const facing=bearRoot.rotation.y;
+        const shotTarget=alive
+          .filter(v=>{
+            const target=v.g.position;
+            const angle=Math.atan2(target.x-p.x,target.z-p.z);
+            return fieldDist(target,p)<=42&&Math.abs(angleDiff(angle,facing))<1.15;
+          })
+          .sort((a,b)=>fieldDist(a.g.position,p)-fieldDist(b.g.position,p))[0];
+        const kind=controls?.special&&now>=bearReadyAt.charge?"charge":
+          controls?.up&&shotTarget&&now>=bearReadyAt.throw?"throw":
+          controls?.fire&&now>=bearReadyAt.slam?"slam":null;
+        if(kind){
+          bearReadyAt[kind]=now+bearAbilitySeconds[kind]*1000;
+          fieldBossAttack(kind,kind==="throw"?shotTarget:target,true);
+        }
+      }else if(bearBoss.state==="idle"){
+        const yaw=Math.atan2(target.g.position.x-p.x,target.g.position.z-p.z);bearRoot.rotation.y+=angleDiff(yaw,bearRoot.rotation.y)*(1-Math.exp(-3*dt));
+        if(distance>9){walk=frenzy?8.0:rage?6.0:4.0;p.x=fieldClamp(p.x+Math.sin(yaw)*walk*dt,-48,48);p.z=fieldClamp(p.z+Math.cos(yaw)*walk*dt,-48,48);}
+        if((bearBoss.cooldown-=dt)<=0){
+          const attack=vehicleBossClock++%(frenzy?4:3);fieldBossAttack(attack===0||attack===3?"throw":attack===1?"slam":"charge",attack===0?(alive.find(v=>v.index===0)||target):target);
+        }
+      }else if(bearBoss.state==="windup"){
+        const wind=manual?(frenzy?.40:.58):frenzy?.73:rage?.95:1.3;
+        armPose=-2.3*Math.min(1,bearBoss.age/wind);
+        fieldWarnMat.opacity=.18+.14*Math.sin(bearBoss.age*10)**2;
+        if(bearBoss.age>=wind){
+          battlefieldWarning.visible=false;bearWarning.hidden=true;bearBoss.age=0;
+          if(bearBoss.kind==="charge"){bearBoss.state="charging";}
+          else{
+            bearBoss.state="recover";
+            if(bearBoss.kind==="slam"){
+              fieldShock.position.copy(p);fieldShock.position.y=0;fieldShock.visible=true;
+              const rad=frenzy?22:17;fieldShake=Math.max(fieldShake,.55);burstToy(p.clone().add(new THREE.Vector3(0,.3,0)),0,20,.52);
+              for(const b of cityBuildings)if(!b.dead&&fieldDist(b.group.position,p)<rad)collapseCity(b,p);
+              for(const v of alive)if(v.g.position.y<5&&fieldDist(v.g.position,p)<rad)hurtVehicle(v,manual?2:frenzy?2:rage?1.5:1);
+            }else{
+              const targets=manual?alive.filter(v=>v===bearThrowTarget):alive;
+              bearThrowTarget=null;
+              for(const v of targets){
+                const origin=p.clone().add(new THREE.Vector3(0,11,0)),dest=v.g.position.clone();dest.y+=.9;
+                const ball=oval(scene,yarnBallMat,origin.toArray(),[.85,.85,.85]);
+                vehicleHazards.push({mesh:ball,target:dest,life:2.35,follow:manual?v:null,
+                  direction:manual?dest.clone().sub(origin).normalize():null});
+                if(frenzy&&!manual){const second=oval(scene,yarnBallMat,origin.clone().add(new THREE.Vector3(1.4,1,0)).toArray(),[.66,.66,.66]);vehicleHazards.push({mesh:second,target:dest.clone().add(new THREE.Vector3(Math.sin(v.yaw)*4,0,Math.cos(v.yaw)*4)),life:2.8});}
+              }
+            }
+          }
+        }
+      }else if(bearBoss.state==="charging"){
+        walk=frenzy?29:rage?24:20;armPose=-.7;p.x=fieldClamp(p.x+bearBoss.direction.x*walk*dt,-48,48);p.z=fieldClamp(p.z+bearBoss.direction.z*walk*dt,-48,48);
+        for(const b of cityBuildings)if(!b.dead&&fieldDist(b.group.position,p)<10.5)collapseCity(b,p);
+        for(const v of alive)if(v.g.position.y<7&&fieldDist(v.g.position,p)<6.8)hurtVehicle(v,manual?2:frenzy?2:rage?1.5:1);
+        if(bearBoss.age>.92){bearBoss.state="recover";bearBoss.age=0;}
+      }else if(bearBoss.state==="recover"){
+        if(fieldShock.visible){fieldShock.scale.setScalar(2+Math.min(1,bearBoss.age/.6)*(frenzy?20:15));if(bearBoss.age>.6)fieldShock.visible=false;}
+        if(bearBoss.age>(manual?.80:frenzy?1.20:1.65)){bearBoss.state="idle";bearBoss.cooldown=frenzy?.75:rage?1.4:2.4;}
+      }
+      bearBody.rotation.x=bearBoss.state==="charging"?.16:0;bearBoss.walk+=dt*walk*.8;
+      for(const {arm,side} of bearArms){arm.rotation.x=armPose+side*.27*Math.sin(bearBoss.walk);arm.rotation.z=-side*.14;}
+      for(const {leg,side} of bearLegs)leg.rotation.x=walk?side*.26*Math.sin(bearBoss.walk):0;
+      bearBody.position.y=walk?.035*Math.sin(bearBoss.walk*2):0;
+    }
+    function driveBearOpponent(v,dt){
+      const p=v.g.position,bear=bearRoot.position;
+      const dist=fieldDist(p,bear),toward=Math.atan2(bear.x-p.x,bear.z-p.z);
+      const plane=v.type==="plane",orbit=v.fighter.seat%2?1:-1;
+      const edge=Math.max(Math.abs(p.x),Math.abs(p.z));
+      const avoidingSlam=!plane&&dist<22&&bearBoss.kind==="slam"&&bearBoss.state==="windup";
+      const avoidingDash=!plane&&dist<24&&bearBoss.kind==="charge"&&["windup","charging"].includes(bearBoss.state);
+      const threatened=plane&&vehicleHazards.some(shot=>shot.follow===v&&shot.mesh.position.distanceTo(p)<19);
+
+      let desired=toward+orbit*(plane?1.27:1.05);
+      let speed=plane?17.5:8.8;
+      if(dist>37)desired=toward;
+      if(dist<(plane?18:20))desired=toward+orbit*2.05;
+      if(avoidingSlam){
+        desired=toward+Math.PI;
+        speed=11.5;
+        // Reverse immediately when facing the bear, giving a visible escape before turning.
+        if(Math.abs(angleDiff(toward,v.yaw))<.75){desired=toward;speed=-10.5;}
+      }else if(avoidingDash){
+        desired=toward+orbit*1.56;
+        speed=11.5;
+      }
+      if(plane){
+        if(threatened){desired=toward+orbit*2.10;speed=21;}
+        v.altitude=threatened?19:11+v.index*1.4;
+      }
+      if(edge>48&&!avoidingSlam){
+        const inward=Math.atan2(-p.x,-p.z);
+        desired+=angleDiff(inward,desired)*fieldClamp((edge-48)/7,0,1);
+      }
+      const steer=fieldClamp(angleDiff(desired,v.yaw)*1.8,-1,1);
+      v.yaw+=steer*dt*(plane?1.58:2.3);
+      v.speed+=(speed-v.speed)*(1-Math.exp(-4.8*dt));
+      if(dist<vehicleKinds[v.type].range&&v.cooldown<=0){
+        toyFire(v,false);
+        v.cooldown+=(plane?.85:1.02)+v.fighter.seat*.085;
+      }
+      return steer;
+    }
+    function stepVehicleBattle(dt,now){
+      if(net.inMatch&&!net.isHost){stepOnlineBossGuest(dt,now);return;}
+      if(roundDeadline!==null){const remaining=Math.min(roundDuration,Math.max(0,roundDeadline-now));paintClock(remaining);if(remaining===0&&!roundFinished)endRound();}
+      if(roundFinished){renderer.render(scene,camera);return;}
+      const active=roundStartsAt!==null&&now>=roundStartsAt;
+      if(!fieldIntroDone&&roundStartsAt!==null&&playBossArrival(now,dt))return;
+      roundReady.hidden=active;if(!active)roundReady.textContent="준비 "+Math.max(1,Math.ceil((roundStartsAt-now)/1000));
+      if(active){
+        const localInput=readBossControls();
+        for(const v of vehicleUnits){
+          if(v.fighter.hp<=0)continue;
+          const remote=v.fighter.ctrl==="net"?netBoss.controls.get(v.fighter.seat):null;
+          const input=v.fighter===localFighter?localInput:remote&&now-remote.receivedAt<400?remote:null;
+          const human=v.fighter.ctrl!=="ai";
+          if(input?.swap)exchangeVehicle(v,now);
+          const def=vehicleKinds[v.type],p=v.g.position,flying=v.type==="plane";
+          v.cooldown=Math.max(0,v.cooldown-dt);v.invuln=Math.max(0,v.invuln-dt);v.flash=Math.max(0,v.flash-dt);
+          let steer=0,throttle=0;const previous=p.clone(),oldY=p.y;
+          if(human){
+            steer=input?.turn||0;
+            throttle=input?.drive||0;
+            if(flying)v.altitude=fieldClamp(v.altitude+(input?.up?7:throttle<0?-5:-1.2)*dt,7,22);
+            v.yaw+=steer*dt*(flying?1.65:2.1);
+            const targetSpeed=flying?def.speed+throttle*5:throttle*def.speed*(throttle<0?.6:1);
+            v.speed+= (targetSpeed-v.speed)*(1-Math.exp(-4*dt));
+            if(input?.special&&now>=v.special){v.cooldown=0;toyFire(v,true);v.special=now+15000;}
+            else if(input?.fire)toyFire(v,false);
+            if(remote){remote.fire=false;remote.special=false;remote.swap=false;}
+          }else if(bearController&&bearController.ctrl!=="ai"){
+            steer=driveBearOpponent(v,dt);
+          }else{
+            const d=fieldDist(p,bearRoot.position),toward=Math.atan2(bearRoot.position.x-p.x,bearRoot.position.z-p.z);
+            let desired=toward+(d<19?(v.index%2?1:-1)*1.55:d>32?0:.65);
+            if(bearBoss.state==="windup"&&bearBoss.kind==="slam"&&d<20&&!flying)desired=toward+Math.PI;
+            const diff=angleDiff(desired,v.yaw);steer=Math.max(-1,Math.min(1,diff*1.6));
+            v.yaw+=steer*dt*(flying?1.55:1.8);
+            const speed=flying?15:Math.abs(diff)>1.4?4:8;
+            v.speed+=(speed-v.speed)*(1-Math.exp(-3*dt));v.altitude=flying?11+v.index*1.3:0;
+            if(d<def.range&&v.cooldown<=0){toyFire(v,false);v.cooldown+=.7;}
+          }
+          p.x+=Math.sin(v.yaw)*v.speed*dt;p.z+=Math.cos(v.yaw)*v.speed*dt;
+          if(flying&&(Math.abs(p.x)>55||Math.abs(p.z)>55)){const desired=Math.atan2(-p.x,-p.z);v.yaw+=angleDiff(desired,v.yaw)*Math.min(1,dt*4);}
+          p.x=fieldClamp(p.x);p.z=fieldClamp(p.z);p.y+=(v.altitude-p.y)*(1-Math.exp(-3*dt));
+          if(p.y<5&&fieldDist(p,bearRoot.position)<6){const a=Math.atan2(p.x-bearRoot.position.x,p.z-bearRoot.position.z);p.x=bearRoot.position.x+Math.sin(a)*6;p.z=bearRoot.position.z+Math.cos(a)*6;}
+          applyCityCollision(v,previous);
+          v.g.rotation.y=v.yaw;
+          const roll=flying?steer*.65:-steer*.06;
+          v.body.rotation.z+=(roll-v.body.rotation.z)*(1-Math.exp(-4.5*dt));
+          if(flying){
+            const vertical=(p.y-oldY)/Math.max(.001,dt),pitch=fieldClamp(-vertical*.058+(throttle<0?.13:throttle>0?-.075:0),-.48,.40);
+            v.body.rotation.x+=(pitch-v.body.rotation.x)*(1-Math.exp(-4.2*dt));
+            animateFlightDetails(v,dt,steer,pitch);
+          }else v.body.rotation.x+=(Math.abs(v.speed)*.012-v.body.rotation.x)*(1-Math.exp(-6*dt));
+          if(v.turret){const yaw=Math.atan2(bearRoot.position.x-p.x,bearRoot.position.z-p.z)-v.yaw;v.turret.rotation.y+=angleDiff(yaw,v.turret.rotation.y)*Math.min(1,dt*5);}
+          v.g.visible=v.invuln<=0||Math.floor(v.invuln*10)%2===0;
+        }
+        const remoteBear=bearController?.ctrl==="net"?netBoss.controls.get(bearController.seat):null;
+        const bearInput=bearIsLocal()?localInput:remoteBear&&now-remoteBear.receivedAt<400?remoteBear:null;
+        stepFieldBoss(dt,now,bearInput);
+        if(remoteBear){remoteBear.fire=false;remoteBear.special=false;}
+        for(let i=vehicleShots.length-1;i>=0;i--){
+          const s=vehicleShots[i];s.life-=dt;
+          if(s.hit){if(s.weak){bearRoot.updateMatrixWorld(true);fieldWeakMesh.getWorldPosition(s.target);}else s.target.copy(bearRoot.position).add(new THREE.Vector3(0,s.owner.type==="plane"?9:5,0));}
+          const diff=s.target.clone().sub(s.mesh.position),d=diff.length(),travel=44*dt;
+          if(d<=travel+1||s.life<=0){
+            if(s.hit&&d<=travel+1){const hitPoint=s.target.clone();damageBoss(s.owner.fighter,s.damage);burstToy(hitPoint,s.weak?0:3,s.weak?11:5,s.weak?.42:.24);if(s.owner.index===0)fieldShake=Math.max(fieldShake,s.weak?.27:.10);}
+            scene.remove(s.mesh);vehicleShots.splice(i,1);
+          }else s.mesh.position.addScaledVector(diff,travel/d);
+        }
+        for(let i=vehicleHazards.length-1;i>=0;i--){
+          const shot=vehicleHazards[i];
+          shot.life-=dt;
+          if(shot.follow?.fighter.hp>0){
+            shot.target.copy(shot.follow.g.position);
+            shot.target.y+=.7;
+          }
+          const diff=shot.target.clone().sub(shot.mesh.position);
+          const distance=diff.length(),travel=(shot.follow?28:18)*dt;
+          if(distance>0){
+            if(shot.direction){
+              shot.direction.lerp(diff.normalize(),1-Math.exp(-2.8*dt)).normalize();
+              shot.mesh.position.addScaledVector(shot.direction,Math.min(distance,travel));
+            }else shot.mesh.position.addScaledVector(diff,Math.min(1,travel/distance));
+          }
+          const hit=vehicleUnits.find(v=>v.fighter.hp>0&&v.g.position.distanceTo(shot.mesh.position)<2.1);
+          if(hit)hurtVehicle(hit,shot.follow?2:bearBoss.phase===3?2:bearBoss.phase>=2?1.5:1);
+          if(hit||distance<=travel+.25||shot.life<=0){
+            if(!hit)burstToy(shot.mesh.position,1,6,.25);
+            scene.remove(shot.mesh);vehicleHazards.splice(i,1);
+          }
+        }
+        stepToyEffects(dt);
+        if(bearBoss.hp<=0||aliveVehicles().length===0){battlefieldWarning.visible=false;fieldShock.visible=false;fieldWeakMesh.visible=false;weakHud.hidden=true;endRound();}
+      }
+      punchQueued=specialQueued=jumpQueued=switchQueued=false;
+      if(active&&net.inMatch&&net.isHost&&!roundFinished&&now-netBoss.lastSend>=50){
+        netBoss.lastSend=now;
+        netSend("yarn:boss:state",packBossState(now));
+      }
+      placeVehicleCamera(dt);paintVehicleHUD(now);renderer.render(scene,camera);
     }
 
     function reset() {
@@ -3098,8 +4213,10 @@
       paintClock(roundDuration);
       resetTarget();
       resetFighters(performance.now());
+      resetBoss();
       weaponSelect.disabled=false;paintSpecial(performance.now());
       resetPickups(performance.now());
+      resetVehicleBattle();
       followPosition.copy(doll.position);
       facing=doll.rotation.y;
       chaseYaw=moveBasisYaw=facing;chaseYawVelocity=0;previousDirection=0;syncMovementAxes();
@@ -3139,6 +4256,7 @@
       if (event.code === "Space" && !event.repeat) jumpQueued = true;
       if (event.code === "KeyJ" && !event.repeat) queueBasicAttack();
       if (event.code === "KeyK" && !event.repeat) specialQueued = true;
+      if (event.code === "KeyE" && bossMode && !event.repeat) switchQueued = true;
     });
     window.addEventListener("keyup", event => pressed.delete(event.code));
     window.addEventListener("blur", () => {
@@ -3172,10 +4290,10 @@
     });
     function startRoundCountdown(now=performance.now()){
       weaponSelect.disabled=true;
-      roundStartsAt=now+2000;
+      roundStartsAt=now+(bossMode?5200:2000);
       roundDeadline=roundStartsAt+roundDuration;
       for(const fighter of fighters.slice(1))fighter.specialReadyAt=roundStartsAt+6500+fighter.index*1300;
-      roundReady.textContent="준비 2";
+      roundReady.textContent=bossMode?"거대 곰인형 출현!":"준비 2";
       roundReady.hidden=false;
       paintClock(roundDuration);
     }
@@ -3237,8 +4355,8 @@
       const portraitScale=Math.max(1,1.12/camera.aspect);
       const orbit=chaseYaw+Math.PI*zoomBlend;
       const forwardX=Math.sin(orbit),forwardZ=Math.cos(orbit);
-      const radius=lerp(5.65,4.10,zoomBlend)*portraitScale;
-      const height=lerp(4.80,2.15,zoomBlend)*portraitScale;
+      const radius=lerp(bossMode?8.1:5.65,4.10,zoomBlend)*portraitScale;
+      const height=lerp(bossMode?5.9:4.80,2.15,zoomBlend)*portraitScale;
       cameraCenter.copy(followPosition);cameraCenter.y+=1.30;
       cameraWanted.copy(followPosition);
       cameraWanted.x-=forwardX*radius;cameraWanted.z-=forwardZ*radius;cameraWanted.y+=height;
@@ -3264,9 +4382,9 @@
         camera.position.y=lerp(camera.position.y,safeHeight,lift);
       }
       cameraAim.copy(followPosition);
-      cameraAim.x+=Math.sin(chaseYaw)*1.38*(1-zoomBlend);
-      cameraAim.z+=Math.cos(chaseYaw)*1.38*(1-zoomBlend);
-      cameraAim.y+=lerp(1.30,1.18,zoomBlend);
+      cameraAim.x+=Math.sin(chaseYaw)*(bossMode?2.05:1.38)*(1-zoomBlend);
+      cameraAim.z+=Math.cos(chaseYaw)*(bossMode?2.05:1.38)*(1-zoomBlend);
+      cameraAim.y+=lerp(bossMode?2.3:1.30,1.18,zoomBlend);
       camera.lookAt(cameraAim);camera.updateMatrixWorld();
     }
 
@@ -3354,11 +4472,12 @@
       placeOpeningCamera(t);
     }
     function beginOpening(){
-      openingActive=true;openingStartedAt=performance.now();openingAge=0;openingPhase="";
+      clearVehicleBattle();openingActive=true;openingStartedAt=performance.now();openingAge=0;openingPhase="";
       opening.hidden=false;opening.dataset.phase="arena";opening.dataset.page="title";
       document.body.classList.remove("gameplay-mode");document.body.classList.add("opening-mode");stage.classList.add("opening-shot");
       for(const f of fighters){f.root.visible=true;f.meter.hidden=true;}
-      dummy.visible=false;for(const pickup of pickups)pickup.root.visible=false;
+      dummy.visible=false;bearRoot.visible=false;bearDanger.visible=false;bearShock.visible=false;bearHud.hidden=true;bearWarning.hidden=true;
+      for(const pickup of pickups)pickup.root.visible=false;
       introPlay.hidden=false;introPlay.focus({preventScroll:true});
       updateOpening(0,0);
     }
@@ -3380,9 +4499,25 @@
     function selectedLoadout(){
       return loadoutForm.querySelector('input[name="lobby-weapon"]:checked')?.value||"sword";
     }
+    function selectedLobbyVehicle(){
+      return loadoutForm.querySelector('input[name="lobby-vehicle"]:checked')?.value||"tank";
+    }
     function paintLoadoutChoice(){
-      const def=weaponDefs[selectedLoadout()];
-      loadoutSelected.textContent="선택한 무기: "+def.name;
+      const isBoss=loadoutMode.value==="boss",def=weaponDefs[selectedLoadout()];
+      document.getElementById("loadout-title").textContent=isBoss?"보스전 역할 선택":"무기 선택";
+      document.getElementById("vehicle-choices").hidden=!isBoss;
+      document.getElementById("normal-weapon-choices").hidden=isBoss;
+      const bearChoice=loadoutForm.querySelector('input[name="lobby-vehicle"][value="bear"]');
+      const inRoom=net.room&&net.wantCode;
+      const occupied=inRoom&&net.room.players.some(p=>p.vehicle==="bear"&&p.id!==net.socket?.id);
+      bearChoice.disabled=Boolean(inRoom&&(net.room.bossPlayer!==1||occupied));
+      if(bearChoice.disabled&&bearChoice.checked)loadoutForm.querySelector('input[name="lobby-vehicle"][value="tank"]').checked=true;
+      document.getElementById("bear-role-hint").textContent=occupied?"다른 참가자가 선택했어요":bearChoice.disabled?"서버 업데이트 후 선택 가능":"직접 조종 · 체력 180 · 1대3";
+      const selected=selectedLobbyVehicle();
+      loadoutSelected.textContent=isBoss?(selected==="bear"?"거대 곰인형 · 2분 버티기 또는 탑승물 전부 제압":"선택한 역할: "+roleName(selected)):"선택한 무기: "+def.name;
+      if(isBoss)loadoutArena.selectedIndex=5;else if(loadoutArena.selectedIndex===5)loadoutArena.selectedIndex=0;
+      loadoutArena.disabled=isBoss||Boolean(net.room&&net.wantCode&&!net.isHost);
+      loadoutArena.options[5].hidden=!isBoss;
       paintLobbyRecords();
     }
     function showLoadout(){
@@ -3419,7 +4554,8 @@
       const name=Array.from(loadoutName.value.trim()).slice(0,12).join("")||"보풀";
       nicknameInput.value=name;updateNickname();
       weaponSelect.value=selectedLoadout();
-      arenaSelect.selectedIndex=loadoutArena.selectedIndex;
+      chosenVehicle=selectedLobbyVehicle();
+      arenaSelect.selectedIndex=loadoutMode.value==="boss"?0:loadoutArena.selectedIndex;
       modeSelect.value=loadoutMode.value;
       activateArena(arenaSelect.selectedIndex);
       loadoutScreen.hidden=true;
@@ -3541,11 +4677,17 @@
     introPlay.addEventListener("click",showLoadout);
     function returnToSetup(){
       if(openingActive)return;
+      if(net.inMatch&&bossMode&&!roundFinished){
+        netSend("yarn:leave");
+        net.wantCode=null;
+        net.room=null;
+        net.isHost=false;
+      }
       leaveMatch();
       // The title cinematic always takes place in the ring, with the chosen settings retained.
       activateArena(0);reset();
       loadoutDraftInitialized=false;
-      beginOpening();showLoadout();resize();
+      beginOpening();showLoadout();paintNetPanel();resize();
     }
     document.getElementById("game-menu").addEventListener("click",returnToSetup);
     document.getElementById("round-setup").addEventListener("click",returnToSetup);
@@ -3559,7 +4701,7 @@
       if(openingActive){
         placeOpeningCamera(openingAge);
         if(opening.dataset.page!=="title")renderer.render(scene,camera);
-      }else placeCamera();
+      }else if(bossMode&&vehicleUnits.length)placeVehicleCamera(1,true);else placeCamera();
     }
     new ResizeObserver(resize).observe(stage);
     beginOpening();resize();
@@ -3574,7 +4716,8 @@
     function netSend(type,data){if(net.socket&&net.socket.connected)net.socket.emit(type,data);}
     function lobbyName(){return Array.from(loadoutName.value.trim()).slice(0,12).join("")||"보풀";}
     function joinPayload(code){
-      return {code,name:lobbyName(),weapon:selectedLoadout(),arena:loadoutArena.selectedIndex,mode:loadoutMode.value};
+      return {code,name:lobbyName(),weapon:selectedLoadout(),vehicle:selectedLobbyVehicle(),bossCoop:1,bossPlayer:1,
+        arena:loadoutMode.value==="boss"?0:loadoutArena.selectedIndex,mode:loadoutMode.value};
     }
     function netConnect(){
       if(net.socket)return net.socket;
@@ -3583,11 +4726,35 @@
       net.socket=socket;
       socket.on("connect",()=>{if(net.wantCode)socket.emit("yarn:join",joinPayload(net.wantCode));});
       socket.on("connect_error",()=>{if(net.wantCode)netStatus.textContent="서버에 연결하는 중… (서버가 잠들어 있으면 1분쯤 걸려요)";});
-      socket.on("disconnect",()=>{if(net.wantCode)netStatus.textContent="연결이 끊겼어요. 다시 연결하는 중…";});
+      socket.on("disconnect",()=>{
+        if(net.inMatch&&bossMode&&!roundFinished){
+          leaveMatch();
+          returnToSetup();
+        }
+        if(net.wantCode)netStatus.textContent="연결이 끊겼어요. 다시 연결하는 중…";
+      });
       socket.on("yarn:error",msg=>{net.wantCode=null;net.room=null;paintNetPanel();netStatus.textContent=String(msg);});
       socket.on("yarn:room",onNetRoom);
       socket.on("yarn:start",onNetStart);
-      socket.on("yarn:end",()=>{if(net.inMatch&&!roundFinished)endRound();});
+      socket.on("yarn:end",finalState=>{
+        if(!net.inMatch||roundFinished)return;
+        if(bossMode){
+          if(finalState?.matchId!==net.matchId)return;
+          receiveBossState(finalState);
+          fieldWeakMesh.visible=false;weakHud.hidden=true;
+        }
+        endRound();
+      });
+      socket.on("yarn:boss:input",receiveBossControls);
+      socket.on("yarn:boss:state",receiveBossState);
+      socket.on("yarn:boss:notice",message=>{netStatus.textContent=String(message);});
+      socket.on("yarn:boss:abort",data=>{
+        if(!net.inMatch||!bossMode||data?.matchId!==net.matchId)return;
+        // Keep the guests in the room after the host leaves.
+        leaveMatch();
+        returnToSetup();
+        netStatus.textContent="방장이 나갔어요. 새 방장이 다시 시작할 수 있어요.";
+      });
       socket.on("yarn:state",applyNetState);
       socket.on("yarn:hit",onNetHit);
       socket.on("yarn:heal",()=>{
@@ -3612,8 +4779,8 @@
     });
     function pushNetLobby(){
       if(!net.room||!net.wantCode)return;
-      netSend("yarn:update",{name:lobbyName(),weapon:selectedLoadout()});
-      if(net.isHost)netSend("yarn:settings",{arena:loadoutArena.selectedIndex,mode:loadoutMode.value});
+      netSend("yarn:update",{name:lobbyName(),weapon:selectedLoadout(),vehicle:selectedLobbyVehicle()});
+      if(net.isHost)netSend("yarn:settings",{arena:loadoutMode.value==="boss"?0:loadoutArena.selectedIndex,mode:loadoutMode.value});
     }
     loadoutForm.addEventListener("change",pushNetLobby);
     function paintNetPanel(){
@@ -3622,20 +4789,28 @@
       const practice=loadoutMode.querySelector('option[value="practice"]');
       if(practice)practice.disabled=inRoom;
       if(inRoom&&loadoutMode.value==="practice")loadoutMode.value="ffa";
-      loadoutArena.disabled=loadoutMode.disabled=inRoom&&!net.isHost;
+      const bossOption=loadoutMode.querySelector('option[value="boss"]');
+      bossOption.disabled=inRoom&&net.room.bossCoop!==1;
+      if(bossOption.disabled&&loadoutMode.value==="boss")loadoutMode.value=net.room.settings.mode;
+      loadoutMode.disabled=inRoom&&!net.isHost;
+      paintLoadoutChoice();
       netPlayers.replaceChildren();
       if(!inRoom){loadoutSubmit.disabled=false;loadoutSubmit.textContent="대전 시작";paintNetReplay();return;}
       const room=net.room;
       for(let seat=0;seat<4;seat++){
         const p=room.players.find(p=>p.seat===seat),li=document.createElement("li");
         if(p){
-          li.textContent=(p.id===room.hostId?"👑 ":"")+p.name+" · "+(weaponDefs[p.weapon]?.name||"장난감 검");
+          const equipment=room.settings.mode==="boss"?roleName(p.vehicle):(weaponDefs[p.weapon]?.name||"장난감 검");
+          li.textContent=(p.id===room.hostId?"👑 ":"")+p.name+" · "+equipment;
           if(net.socket&&p.id===net.socket.id)li.classList.add("me");
         }else{li.textContent="빈자리 · 봇이 대신 싸워요";li.className="empty";}
         netPlayers.append(li);
       }
       netStatus.textContent=`방 코드 ${room.code} · ${room.players.length}명 입장 — 친구에게 방 코드를 알려 주세요.`+
         (room.playing?" (지금 경기 중)":net.isHost?" 모두 모이면 ‘모두 함께 시작’을 눌러요.":" 방장이 시작하면 바로 경기가 시작돼요.");
+      if(room.bossCoop!==1)netStatus.textContent+=" 온라인 보스전은 서버 업데이트 후 열려요.";
+      else if(room.settings.mode==="boss")netStatus.textContent+=room.bossPlayer===1?
+        " 곰인형을 고르면 1대3으로 싸워요.":" 곰인형 조종은 서버 업데이트 후 열려요.";
       loadoutSubmit.disabled=!net.isHost;
       loadoutSubmit.textContent=net.isHost?"모두 함께 시작":"방장 시작 대기";
       paintNetReplay();
@@ -3649,7 +4824,13 @@
       if(!net.wantCode||!net.socket)return;
       net.room=room;net.isHost=room.hostId===net.socket.id;
       const me=room.players.find(p=>p.id===net.socket.id);
-      if(me)net.mySeat=me.seat;
+      if(me){
+        net.mySeat=me.seat;
+        if(!room.playing&&!net.inMatch&&room.bossPlayer===1){
+          const ownRole=loadoutForm.querySelector('input[name="lobby-vehicle"][value="'+(me.vehicle||"tank")+'"]');
+          if(ownRole)ownRole.checked=true;
+        }
+      }
       if(!net.isHost&&!room.playing&&!net.inMatch){
         loadoutArena.selectedIndex=room.settings.arena;loadoutMode.value=room.settings.mode;
       }
@@ -3673,6 +4854,7 @@
     }
     function netStartMatch(){
       if(!net.isHost)return;
+      if(openingActive)pushNetLobby();
       const pool=["hammer","sword","whip","boomerang","nunchaku"];
       netSend("yarn:start",{botWeapons:[0,1,2,3].map(()=>pool[Math.floor(Math.random()*pool.length)])});
     }
@@ -3683,9 +4865,12 @@
       net.room=payload;net.isHost=payload.hostId===net.socket.id;
       net.roster=payload.players;net.botWeapons=payload.botWeapons||[];net.mySeat=me.seat;
       net.inMatch=true;
+      net.matchId=payload.matchId;
+      net.bearSeat=payload.bearSeat??null;
+      chosenVehicle=me.vehicle||selectedLobbyVehicle();
       assignNetSeats(true);
       resetButton.disabled=modeSelect.disabled=arenaSelect.disabled=true;
-      modeSelect.value=payload.settings.mode;arenaSelect.selectedIndex=payload.settings.arena;
+      modeSelect.value=payload.settings.mode;arenaSelect.selectedIndex=payload.settings.mode==="boss"?0:payload.settings.arena;
       if(openingActive){
         rankingScreen.hidden=true;
         nicknameInput.value=lobbyName();updateNickname();
@@ -3701,7 +4886,7 @@
     }
     function leaveMatch(){
       if(!net.inMatch)return;
-      net.inMatch=false;
+      net.inMatch=false;net.matchId=null;net.bearSeat=null;
       resetButton.disabled=modeSelect.disabled=arenaSelect.disabled=false;
       for(const f of fighters){
         f.seat=f.index;f.ctrl=f.index?"ai":"local";f.net=null;
@@ -3728,7 +4913,7 @@
       netSend("yarn:state",data);
     }
     function applyNetState(data){
-      if(!net.inMatch||!data||!Array.isArray(data.f))return;
+      if(!net.inMatch||bossMode||!data||!Array.isArray(data.f))return;
       for(const st of data.f){
         const f=fighterBySeat(st.s);
         if(!f||f===localFighter||f.ctrl!=="net")continue;
@@ -3811,6 +4996,7 @@
         renderer.render(scene,camera);
         return;
       }
+      if(bossMode){stepVehicleBattle(dt,performance.now());return;}
       const horizontal = held("KeyD", "ArrowRight") - held("KeyA", "ArrowLeft");
       const depth = held("KeyS", "ArrowDown") - held("KeyW", "ArrowUp");
       const directionKey=horizontal*3+depth;
@@ -3896,7 +5082,7 @@
             specialAge = 0;
             specialFacing=doll.rotation.y;
             const specialAim=Math.atan2(-targetDX,-targetDZ),spec=currentWeapon(localFighter).special;
-            if(spec.arc>=0&&targetDistance<=spec.range&&Math.cos(specialAim-specialFacing)>.60)specialFacing=specialAim;
+            if(spec.arc>=0&&targetDistance<=spec.range+(bossMode?bearBoss.radius:0)&&Math.cos(specialAim-specialFacing)>.60)specialFacing=specialAim;
             punchAge = -1;
             punchSide = 0;
             punchQueued = false;
@@ -3911,7 +5097,7 @@
           const targetFacing = Math.atan2(-targetDX, -targetDZ);
           const aimedNearTarget = Math.cos(targetFacing - facing) > .63 ||
             Math.cos(targetFacing - doll.rotation.y) > .63;
-          if (targetDistance <= currentWeapon(localFighter).range && aimedNearTarget) punchFacing = targetFacing;
+          if (targetDistance <= currentWeapon(localFighter).range+(bossMode?bearBoss.radius:0) && aimedNearTarget) punchFacing = targetFacing;
         }
         if (specialAge >= 0) {
           const before = specialAge;
